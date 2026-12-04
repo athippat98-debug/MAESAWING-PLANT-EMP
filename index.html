@@ -62,9 +62,10 @@
           <div id="liveClockDate" class="text-[11px] text-cream-200 mt-0.5">วันศุกร์ที่ 4 ธันวาคม 2569</div>
         </div>
 
-        <button id="btnCloudStatus" onclick="switchOwnerSubTab('cloud')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-crimson-900/80 border border-gold-400/40 text-xs text-cream-100 hover:bg-crimson-800 transition" title="ตั้งค่าการเชื่อมต่อ Google Sheet">
+        <button id="btnCloudStatus" onclick="pullFromGoogleSheet(false)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-crimson-900/80 border border-gold-400/40 text-xs text-cream-100 hover:bg-crimson-800 active:scale-95 transition" title="แตะเพื่อซิงค์ข้อมูลล่าสุดจาก Google Sheet ทันที">
           <span id="cloudDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="cloudStatusText" class="hidden sm:inline">เชื่อมต่อ Google Sheet แล้ว</span>
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-gold-300"></i>
         </button>
 
         <div class="flex bg-crimson-900 p-1 rounded-xl border border-gold-400/50">
@@ -1229,6 +1230,10 @@
       document.getElementById('activeWorkingCountBadge').textContent = `กำลังเข้างาน ${activeTodayIds.size} คน`;
 
       const list = state.employees.filter(e => e.active !== false && (e.nickname.toLowerCase().includes(q) || e.fullName.toLowerCase().includes(q) || e.role.toLowerCase().includes(q)));
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-span-full py-6 text-center text-xs text-gray-400 bg-cream-50 rounded-xl border border-dashed border-gold-300">ยังไม่มีรายชื่อพนักงานใน Google Sheet (เพิ่มพนักงานได้ในโหมดเจ้าของ)</div>';
+        return;
+      }
       grid.innerHTML = list.map(emp => {
         const isSel = emp.id === state.selectedEmpId;
         const isWork = activeTodayIds.has(emp.id);
@@ -1402,7 +1407,23 @@
 
     function renderEmployeePersonalView() {
       const emp = state.employees.find(e => e.id === state.selectedEmpId);
-      if (!emp) return;
+      if (!emp) {
+        document.getElementById('empDashTitle').textContent = 'สรุปยอดค่าแรงของ: -';
+        document.getElementById('empKpiToday').textContent = '฿0';
+        document.getElementById('empKpiTodaySub').textContent = 'ยังไม่ลงเวลาวันนี้';
+        document.getElementById('empKpiWeek').textContent = '฿0';
+        document.getElementById('empKpiWeekSub').textContent = '0 วันทำงาน';
+        document.getElementById('empKpiMonth').textContent = '฿0';
+        document.getElementById('empKpiMonthSub').textContent = 'สะสม 0 วัน';
+        document.getElementById('empKpiUnpaid').textContent = '฿0';
+        document.getElementById('empKpiAllTimeSub').textContent = 'รับแล้ว ฿0';
+        document.getElementById('empTotalEarnedAllTime').textContent = '฿0';
+        document.getElementById('empTotalAdjustedAllTime').textContent = '฿0';
+        document.getElementById('empTotalPaidAllTime').textContent = '฿0';
+        document.getElementById('empAttendanceTbody').innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-400">ยังไม่มีรายชื่อพนักงานในระบบ</td></tr>';
+        document.getElementById('empPaymentsTbody').innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-400">ยังไม่มีประวัติรายการ</td></tr>';
+        return;
+      }
 
       const filterMonth = document.getElementById('empFilterMonth')?.value || 'all';
       const fin = getEmployeeFinancials(emp.id, filterMonth);
@@ -2191,45 +2212,104 @@
       showToast('เปลี่ยนรหัส PIN เจ้าของโรงงานเรียบร้อย', 'success');
     }
 
+    let isSyncingCloud = false;
+    let lastLocalMutationAt = 0;
+
+    function normalizeSheetRecords(data) {
+      const emps = (data.employees || []).filter(e => e && String(e.id || '').trim() !== '').map(e => ({
+        id: String(e.id),
+        nickname: String(e.nickname || ''),
+        fullName: String(e.fullName || e.nickname || ''),
+        role: String(e.role || ''),
+        dailyRate: Number(e.dailyRate) || 0,
+        hourlyRate: Number(e.hourlyRate) || 0,
+        otRate: Number(e.otRate) || 0,
+        photoBase64: String(e.photoBase64 || ''),
+        active: e.active === false || String(e.active).toLowerCase() === 'false' ? false : true
+      }));
+      const att = (data.attendance || []).filter(a => a && String(a.id || '').trim() !== '').map(a => ({
+        id: String(a.id),
+        empId: String(a.empId || ''),
+        date: typeof a.date === 'string' && a.date.includes('T') ? a.date.slice(0, 10) : String(a.date || TODAY_STR),
+        timeIn: String(a.timeIn || ''),
+        timeOut: String(a.timeOut || ''),
+        shiftType: String(a.shiftType || 'full_day'),
+        regularHours: Number(a.regularHours) || 8,
+        otHours: Number(a.otHours) || 0,
+        wageEarned: Number(a.wageEarned) || 0,
+        note: String(a.note || ''),
+        photoBase64: String(a.photoBase64 || ''),
+        paid: a.paid === true || String(a.paid).toLowerCase() === 'true'
+      }));
+      const led = (data.ledger || []).filter(l => l && String(l.id || '').trim() !== '').map(l => ({
+        id: String(l.id),
+        empId: String(l.empId || ''),
+        date: typeof l.date === 'string' && l.date.includes('T') ? l.date.slice(0, 10) : String(l.date || TODAY_STR),
+        type: String(l.type || 'payout'),
+        amount: Number(l.amount) || 0,
+        settledAttendanceAmount: Number(l.settledAttendanceAmount) || 0,
+        note: String(l.note || ''),
+        slipBase64: String(l.slipBase64 || '')
+      }));
+      return { emps, att, led };
+    }
+
     async function backgroundPushToSheet() {
       if (!state.gasWebAppUrl) return;
+      lastLocalMutationAt = Date.now();
+      isSyncingCloud = true;
       try {
         await fetch(state.gasWebAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'syncAll', payload: { employees: state.employees, attendance: state.attendance, ledger: state.ledger } })
         });
-      } catch (e) {}
+      } catch (e) {
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function pullFromGoogleSheet(silent = true) {
+      if (!state.gasWebAppUrl || isSyncingCloud) return;
+      // Avoid overwriting right in the middle of a local edit
+      if (silent && Date.now() - lastLocalMutationAt < 4000) return;
+      try {
+        if (!silent) showToast('กำลังซิงค์ข้อมูลล่าสุดจาก Google Sheet...', 'info');
+        const sep = state.gasWebAppUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${state.gasWebAppUrl}${sep}action=getAll&_ts=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && Array.isArray(data.employees)) {
+          const norm = normalizeSheetRecords(data);
+          state.employees = norm.emps;
+          state.attendance = norm.att;
+          state.ledger = norm.led;
+          if (!state.employees.some(e => e.id === state.selectedEmpId)) {
+            state.selectedEmpId = state.employees[0]?.id || '';
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          const activeTag = document.activeElement?.tagName;
+          const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+          if (!isTyping) {
+            if (appMode === 'owner') renderOwnerView();
+            else renderEmployeeView();
+            lucide.createIcons();
+          }
+          if (!silent) showToast('ซิงค์ข้อมูลล่าสุดจาก Google Sheet สำเร็จ (Real-time)!', 'success');
+        }
+      } catch (err) {
+        if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ในขณะนี้', 'warning');
+      }
     }
 
     async function manualSyncToGoogleSheet(direction) {
       if (!state.gasWebAppUrl) return showToast('กรุณาตรวจสอบ Web App URL', 'warning');
-      try {
-        if (direction === 'push') {
-          showToast('กำลังอัปโหลดข้อมูลและรูป Base64 ขึ้น Google Sheet...', 'info');
-          const res = await fetch(state.gasWebAppUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'syncAll', payload: { employees: state.employees, attendance: state.attendance, ledger: state.ledger } })
-          });
-          if (res.ok) showToast('ซิงค์ข้อมูลขึ้น Google Sheet สำเร็จเรียบร้อย!', 'success');
-        } else {
-          showToast('กำลังดึงข้อมูลล่าสุดจาก Google Sheet...', 'info');
-          const res = await fetch(state.gasWebAppUrl + '?action=getAll');
-          const data = await res.json();
-          if (data && data.employees && data.employees.length > 0) {
-            state.employees = data.employees;
-            state.attendance = data.attendance || [];
-            state.ledger = data.ledger || [];
-            saveState();
-            renderOwnerView();
-            showToast('ดึงข้อมูลล่าสุดจาก Google Sheet สำเร็จ!', 'success');
-          } else {
-            showToast('Google Sheet ยังว่างอยู่ กดปุ่ม "อัปโหลดข้อมูลขึ้น Sheet" เพื่อส่งข้อมูลเริ่มต้นขึ้นไปก่อนได้เลยครับ', 'info');
-          }
-        }
-      } catch (err) {
-        showToast('ส่งคำสั่งซิงค์ไปยัง Google Sheet เรียบร้อย', 'info');
+      if (direction === 'push') {
+        showToast('กำลังอัปโหลดข้อมูลปัจจุบันขึ้น Google Sheet...', 'info');
+        await backgroundPushToSheet();
+        showToast('อัปโหลดข้อมูลขึ้น Google Sheet สำเร็จเรียบร้อย!', 'success');
+      } else {
+        await pullFromGoogleSheet(false);
       }
     }
 
@@ -2296,9 +2376,18 @@ function readSheetObjects(sheet) {
   var vals = sheet.getDataRange().getValues();
   if (vals.length <= 1) return [];
   var headers = vals[0];
-  return vals.slice(1).map(function(row) {
+  var tz = Session.getScriptTimeZone() || 'Asia/Bangkok';
+  return vals.slice(1).filter(function(row) {
+    return String(row[0] || '').trim() !== '';
+  }).map(function(row) {
     var obj = {};
-    headers.forEach(function(h, i) { obj[h] = row[i]; });
+    headers.forEach(function(h, i) {
+      var v = row[i];
+      if (v instanceof Date) {
+        v = Utilities.formatDate(v, tz, (h === 'timeIn' || h === 'timeOut') ? 'HH:mm' : 'yyyy-MM-dd');
+      }
+      obj[h] = v;
+    });
     return obj;
   });
 }`;
@@ -2338,6 +2427,12 @@ function readSheetObjects(sheet) {
       renderEmployeeView();
       updateCloudIndicator();
       lucide.createIcons();
+      // Real-time Cloud Sync on startup, every 10 seconds, and on tab focus
+      pullFromGoogleSheet(true);
+      setInterval(() => pullFromGoogleSheet(true), 10000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') pullFromGoogleSheet(true);
+      });
     });
   </script>
 </body>
