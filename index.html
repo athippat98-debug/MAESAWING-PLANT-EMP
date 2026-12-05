@@ -34,6 +34,16 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #FAF5E8; }
     ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 4px; }
+    /* ปรับขนาดตัวอักษรในโทรศัพท์ให้อ่านง่าย ชัดเจน สำหรับผู้สูงอายุ โดยไม่ทำให้โครงสร้างหน้าเว็บเพี้ยน */
+    @media (max-width: 640px) {
+      html { font-size: 17px; }
+      .text-\[10px\] { font-size: 0.76rem !important; line-height: 1.15rem !important; }
+      .text-\[11px\] { font-size: 0.82rem !important; line-height: 1.2rem !important; }
+      .text-xs { font-size: 0.88rem !important; line-height: 1.3rem !important; }
+      .text-sm { font-size: 0.96rem !important; line-height: 1.4rem !important; }
+      .text-base { font-size: 1.05rem !important; line-height: 1.5rem !important; }
+      input, select, button { min-height: 42px; }
+    }
     @keyframes scanLine { 0% { top: 10%; } 50% { top: 88%; } 100% { top: 10%; } }
     .scanner-line { position: absolute; left: 8%; right: 8%; height: 3px; background: linear-gradient(90deg, transparent, #D4AF37, #EF4444, #D4AF37, transparent); box-shadow: 0 0 12px #EF4444; animation: scanLine 2.4s infinite ease-in-out; }
   </style>
@@ -56,27 +66,32 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 ml-auto sm:ml-0">
-        <div class="hidden md:flex flex-col items-end bg-crimson-900/70 px-3.5 py-1.5 rounded-xl border border-gold-400/40">
-          <div id="liveClockTime" class="font-display text-lg font-bold text-gold-300 leading-none">00:00:00</div>
-          <div id="liveClockDate" class="text-[11px] text-cream-200 mt-0.5">วันศุกร์ที่ 4 ธันวาคม 2569</div>
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-1.5 sm:pt-0 border-t border-gold-400/25 sm:border-t-0">
+        <div class="flex flex-col items-start sm:items-end bg-crimson-900/85 px-3 py-1.5 rounded-xl border border-gold-400/50 shadow-inner">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-gold-300 sm:hidden"></i>
+            <div id="liveClockTime" class="font-display text-base sm:text-lg font-bold text-gold-300 leading-none tracking-wider">00:00:00</div>
+          </div>
+          <div id="liveClockDate" class="text-[11px] sm:text-xs font-medium text-cream-100 mt-0.5">กำลังโหลดวันที่ปัจจุบัน...</div>
         </div>
 
-        <button id="btnCloudStatus" onclick="pullFromGoogleSheet(false)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-crimson-900/80 border border-gold-400/40 text-xs text-cream-100 hover:bg-crimson-800 active:scale-95 transition" title="แตะเพื่อซิงค์ข้อมูลล่าสุดจาก Google Sheet ทันที">
-          <span id="cloudDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="cloudStatusText" class="hidden sm:inline">เชื่อมต่อ Google Sheet แล้ว</span>
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-gold-300"></i>
-        </button>
+        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto sm:ml-0">
+          <button id="btnCloudStatus" type="button" onclick="pullFromGoogleSheet(false)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-crimson-900/80 border border-gold-400/40 text-xs text-cream-100 hover:bg-crimson-800 active:scale-95 transition" title="แตะเพื่อซิงค์ข้อมูลล่าสุดจาก Google Sheet ทันที">
+            <span id="cloudDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="cloudStatusText" class="hidden md:inline">เชื่อมต่อ Google Sheet แล้ว</span>
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-gold-300"></i>
+          </button>
 
-        <div class="flex bg-crimson-900 p-1 rounded-xl border border-gold-400/50">
-          <button id="tabBtnEmployee" onclick="setAppMode('employee')" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-gold-400 text-crimson-900 shadow">
-            <i data-lucide="user-check" class="w-4 h-4"></i>
-            <span>พนักงาน</span>
-          </button>
-          <button id="tabBtnOwner" onclick="requestOwnerMode()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-cream-100 hover:text-gold-300">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span>เจ้าของ</span>
-          </button>
+          <div class="flex bg-crimson-900 p-1 rounded-xl border border-gold-400/50">
+            <button id="tabBtnEmployee" type="button" onclick="setAppMode('employee')" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-gold-400 text-crimson-900 shadow">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+              <span>พนักงาน</span>
+            </button>
+            <button id="tabBtnOwner" type="button" onclick="requestOwnerMode()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-cream-100 hover:text-gold-300">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>เจ้าของ</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -176,22 +191,17 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 mb-3.5">
-              <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">ประเภทกะวันนี้</label>
-                <select id="clockShiftType" class="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-300 bg-white focus:outline-none focus:border-crimson-700">
-                  <option value="full_day">เต็มวัน (1.0 แรง)</option>
-                  <option value="half_day">ครึ่งวัน (0.5 แรง)</option>
-                  <option value="hourly">คิดตามชั่วโมงจริง</option>
-                </select>
+            <div class="p-3.5 rounded-xl bg-amber-50/90 border border-gold-400 mb-3.5 text-xs sm:text-sm text-crimson-900 space-y-1">
+              <div class="flex items-center gap-1.5 font-display font-bold text-crimson-800">
+                <i data-lucide="clock-4" class="w-4 h-4 text-crimson-700 shrink-0"></i>
+                <span>ระบบคำนวณค่าแรงตามชั่วโมงทำงานจริง & คิด OT อัตโนมัติ</span>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">ล่วงเวลา (OT วันนี้)</label>
-                <div class="flex items-center">
-                  <input id="clockOtHours" type="number" min="0" max="12" step="0.5" value="0" class="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-300 bg-white focus:outline-none focus:border-crimson-700" />
-                  <span class="ml-1.5 text-xs text-gray-500 shrink-0">ชม.</span>
-                </div>
-              </div>
+              <p class="text-xs text-gray-700 leading-relaxed">
+                • เวลาทำงานปกติคิดตามชั่วโมงจริงคูณเรทรายชั่วโมงของพนักงาน<br/>
+                • หลังเวลา <strong class="text-crimson-800">17:30 น. (5 โมงครึ่ง)</strong> ระบบเริ่มนับชั่วโมง OT อัตโนมัติตามเรท OT ทันทีที่กดลงชื่อออกงาน
+              </p>
+              <input type="hidden" id="clockShiftType" value="hourly" />
+              <input type="hidden" id="clockOtHours" value="0" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
@@ -317,7 +327,7 @@
                   <tr class="bg-cream-100 text-crimson-900 border-b border-gold-300">
                     <th class="py-2.5 px-2.5 font-semibold rounded-tl-xl">วันที่</th>
                     <th class="py-2.5 px-2.5 font-semibold">เข้า - ออก</th>
-                    <th class="py-2.5 px-2.5 font-semibold">กะ / OT</th>
+                    <th class="py-2.5 px-2.5 font-semibold">ชม.ทำงาน / OT</th>
                     <th class="py-2.5 px-2.5 font-semibold text-right">ค่าแรง</th>
                     <th class="py-2.5 px-2.5 font-semibold text-center rounded-tr-xl">สถานะ/รูป</th>
                   </tr>
@@ -557,7 +567,7 @@
                   <th class="py-2.5 px-2.5 font-semibold rounded-tl-xl">วันที่</th>
                   <th class="py-2.5 px-2.5 font-semibold">พนักงาน</th>
                   <th class="py-2.5 px-2.5 font-semibold">เข้า - ออก</th>
-                  <th class="py-2.5 px-2.5 font-semibold">กะ / OT</th>
+                  <th class="py-2.5 px-2.5 font-semibold">ชม.ทำงาน / OT</th>
                   <th class="py-2.5 px-2.5 font-semibold">หมายเหตุ / รูป</th>
                   <th class="py-2.5 px-2.5 font-semibold text-right">ค่าแรง</th>
                   <th class="py-2.5 px-2.5 font-semibold text-center">สถานะ</th>
@@ -834,19 +844,16 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-gray-700 mb-1">เวลาออก</label>
-            <input id="editAttTimeOut" type="time" value="17:00" onchange="recalcEditAttendanceWage()" class="w-full px-2.5 py-2 text-sm rounded-xl border border-gray-300 bg-white" />
+            <input id="editAttTimeOut" type="time" value="17:30" onchange="recalcEditAttendanceWage()" class="w-full px-2.5 py-2 text-sm rounded-xl border border-gray-300 bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">ประเภทกะ</label>
-            <select id="editAttShiftType" onchange="recalcEditAttendanceWage()" class="w-full px-2 py-2 text-xs rounded-xl border border-gray-300 bg-white">
-              <option value="full_day">เต็มวัน (1 แรง)</option>
-              <option value="half_day">ครึ่งวัน (0.5 แรง)</option>
-              <option value="hourly">ตามชั่วโมง</option>
-            </select>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ชม.ปกติ (คำนวณอัตโนมัติ)</label>
+            <input id="editAttRegularHours" type="number" step="0.25" min="0" value="8.5" oninput="recalcEditAttendanceFromHours()" class="w-full px-2.5 py-2 text-sm font-semibold rounded-xl border border-gray-300 bg-cream-50" />
+            <input type="hidden" id="editAttShiftType" value="hourly" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">OT (ชม.)</label>
-            <input id="editAttOtHours" type="number" step="0.5" min="0" value="0" oninput="recalcEditAttendanceWage()" class="w-full px-2.5 py-2 text-sm rounded-xl border border-gray-300 bg-white" />
+            <label class="block text-xs font-bold text-gray-700 mb-1">OT หลัง 17:30 (ชม.)</label>
+            <input id="editAttOtHours" type="number" step="0.25" min="0" value="0" oninput="recalcEditAttendanceFromHours()" class="w-full px-2.5 py-2 text-sm font-semibold text-crimson-800 rounded-xl border border-gray-300 bg-cream-50" />
           </div>
         </div>
 
@@ -989,7 +996,16 @@
   <!-- ===================================================== -->
   <script>
     const STORAGE_KEY = 'MAESAWING_HR_PAYROLL_V2';
-    const TODAY_STR = '2026-12-04';
+    const OT_CUTOFF_MINUTES = 17 * 60 + 30; // 17:30 น. (5 โมงครึ่ง) เริ่มคิด OT อัตโนมัติ
+
+    function getLocalTodayStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    let TODAY_STR = getLocalTodayStr();
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyFHZdVbuy0AAQqFp1MPV9dd2ROxBSPAe64RKhnREz4oagwsVsDQu4MzpcCuUSVbudV/exec';
     const SHEET_ID = '1VMQneqlvMzHmwDsWs-CuyvnvxvN6W8zxNE_WoLVS_6c';
 
@@ -1009,27 +1025,27 @@
         { id: 'EMP06', nickname: 'พี่ต้อม', fullName: 'สุรศักดิ์ พักตร์แจ่ม', role: 'ผู้ช่วยเตากวน & ล้างอุปกรณ์', dailyRate: 360, hourlyRate: 45, otRate: 68, photoBase64: '', active: true }
       ],
       attendance: [
-        { id: 'ATT-101', empId: 'EMP01', date: '2026-11-28', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 2, wageEarned: 580, note: 'กวนกระยาสารทล็อตใหญ่', photoBase64: '', paid: true },
-        { id: 'ATT-102', empId: 'EMP02', date: '2026-11-28', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 1, wageEarned: 450, note: 'ปั้นไดฟูกุสตรอว์เบอร์รี', photoBase64: '', paid: true },
-        { id: 'ATT-103', empId: 'EMP03', date: '2026-11-28', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 350, note: 'แพ็กกระยาสารทลงลัง', photoBase64: '', paid: true },
-        { id: 'ATT-201', empId: 'EMP01', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 1.5, wageEarned: 540, note: 'กวนกระยาสารทสูตรดั้งเดิม', photoBase64: '', paid: false },
-        { id: 'ATT-202', empId: 'EMP01', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 420, note: 'กวนกระยาสารท + คุมไฟ', photoBase64: '', paid: false },
-        { id: 'ATT-203', empId: 'EMP01', date: '2026-12-03', timeIn: '08:00', timeOut: '18:00', shiftType: 'full_day', regularHours: 8, otHours: 1, wageEarned: 500, note: 'เร่งออเดอร์ของฝาก', photoBase64: '', paid: false },
-        { id: 'ATT-204', empId: 'EMP01', date: '2026-12-04', timeIn: '07:55', timeOut: '', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 420, note: 'กำลังปฏิบัติงานหน้าเตา', photoBase64: '', paid: false },
-        { id: 'ATT-205', empId: 'EMP02', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 380, note: 'ปั้นโมจิไส้ถั่ว', photoBase64: '', paid: false },
-        { id: 'ATT-206', empId: 'EMP02', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 2, wageEarned: 520, note: 'ไดฟูกุออเดอร์พิเศษ', photoBase64: '', paid: false },
-        { id: 'ATT-207', empId: 'EMP02', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 380, note: 'ปั้นโมจิ', photoBase64: '', paid: false },
-        { id: 'ATT-208', empId: 'EMP02', date: '2026-12-04', timeIn: '08:02', timeOut: '', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 380, note: 'กำลังปั้นแป้งไดฟูกุ', photoBase64: '', paid: false },
-        { id: 'ATT-209', empId: 'EMP03', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 350, note: 'แพ็กขนมหน้าร้าน', photoBase64: '', paid: false },
-        { id: 'ATT-210', empId: 'EMP03', date: '2026-12-02', timeIn: '08:00', timeOut: '12:00', shiftType: 'half_day', regularHours: 4, otHours: 0, wageEarned: 175, note: 'ลาธุระช่วงบ่าย (ครึ่งวัน)', photoBase64: '', paid: false },
-        { id: 'ATT-211', empId: 'EMP03', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 1, wageEarned: 415, note: 'แพ็กขนมส่งขนส่ง', photoBase64: '', paid: false },
-        { id: 'ATT-212', empId: 'EMP04', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 400, note: 'รับวัตถุดิบน้ำตาล-กะทิ', photoBase64: '', paid: false },
-        { id: 'ATT-213', empId: 'EMP04', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 400, note: 'ส่งขนมรอบเช้า', photoBase64: '', paid: false },
-        { id: 'ATT-214', empId: 'EMP04', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 400, note: 'จัดเรียงสต็อกวัตถุดิบ', photoBase64: '', paid: false },
-        { id: 'ATT-215', empId: 'EMP05', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 350, note: 'ซีลถุงกระยาสารท', photoBase64: '', paid: false },
-        { id: 'ATT-216', empId: 'EMP05', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 350, note: 'ติดฉลากแม่สวิง', photoBase64: '', paid: false },
-        { id: 'ATT-217', empId: 'EMP06', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 0, wageEarned: 360, note: 'ช่วยกวนกะทิ', photoBase64: '', paid: false },
-        { id: 'ATT-218', empId: 'EMP06', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'full_day', regularHours: 8, otHours: 1, wageEarned: 428, note: 'ล้างกระทะทองเหลือง', photoBase64: '', paid: false }
+        { id: 'ATT-101', empId: 'EMP01', date: '2026-11-28', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 2, wageEarned: 580, note: 'กวนกระยาสารทล็อตใหญ่', photoBase64: '', paid: true },
+        { id: 'ATT-102', empId: 'EMP02', date: '2026-11-28', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 1, wageEarned: 450, note: 'ปั้นไดฟูกุสตรอว์เบอร์รี', photoBase64: '', paid: true },
+        { id: 'ATT-103', empId: 'EMP03', date: '2026-11-28', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 350, note: 'แพ็กกระยาสารทลงลัง', photoBase64: '', paid: true },
+        { id: 'ATT-201', empId: 'EMP01', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 1.5, wageEarned: 540, note: 'กวนกระยาสารทสูตรดั้งเดิม', photoBase64: '', paid: false },
+        { id: 'ATT-202', empId: 'EMP01', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 420, note: 'กวนกระยาสารท + คุมไฟ', photoBase64: '', paid: false },
+        { id: 'ATT-203', empId: 'EMP01', date: '2026-12-03', timeIn: '08:00', timeOut: '18:00', shiftType: 'hourly', regularHours: 8, otHours: 1, wageEarned: 500, note: 'เร่งออเดอร์ของฝาก', photoBase64: '', paid: false },
+        { id: 'ATT-204', empId: 'EMP01', date: '2026-12-04', timeIn: '08:00', timeOut: '17:30', shiftType: 'hourly', regularHours: 8.5, otHours: 0, wageEarned: 468, note: 'สรุปงาน: ปกติ 8.5 ชม.', photoBase64: '', paid: false },
+        { id: 'ATT-205', empId: 'EMP02', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 380, note: 'ปั้นโมจิไส้ถั่ว', photoBase64: '', paid: false },
+        { id: 'ATT-206', empId: 'EMP02', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 2, wageEarned: 520, note: 'ไดฟูกุออเดอร์พิเศษ', photoBase64: '', paid: false },
+        { id: 'ATT-207', empId: 'EMP02', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 380, note: 'ปั้นโมจิ', photoBase64: '', paid: false },
+        { id: 'ATT-208', empId: 'EMP02', date: '2026-12-04', timeIn: '08:00', timeOut: '17:30', shiftType: 'hourly', regularHours: 8.5, otHours: 0, wageEarned: 425, note: 'สรุปงาน: ปกติ 8.5 ชม.', photoBase64: '', paid: false },
+        { id: 'ATT-209', empId: 'EMP03', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 350, note: 'แพ็กขนมหน้าร้าน', photoBase64: '', paid: false },
+        { id: 'ATT-210', empId: 'EMP03', date: '2026-12-02', timeIn: '08:00', timeOut: '12:00', shiftType: 'hourly', regularHours: 4, otHours: 0, wageEarned: 175, note: 'ลาธุระช่วงบ่าย (ครึ่งวัน)', photoBase64: '', paid: false },
+        { id: 'ATT-211', empId: 'EMP03', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 1, wageEarned: 415, note: 'แพ็กขนมส่งขนส่ง', photoBase64: '', paid: false },
+        { id: 'ATT-212', empId: 'EMP04', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 400, note: 'รับวัตถุดิบน้ำตาล-กะทิ', photoBase64: '', paid: false },
+        { id: 'ATT-213', empId: 'EMP04', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 400, note: 'ส่งขนมรอบเช้า', photoBase64: '', paid: false },
+        { id: 'ATT-214', empId: 'EMP04', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 400, note: 'จัดเรียงสต็อกวัตถุดิบ', photoBase64: '', paid: false },
+        { id: 'ATT-215', empId: 'EMP05', date: '2026-12-02', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 350, note: 'ซีลถุงกระยาสารท', photoBase64: '', paid: false },
+        { id: 'ATT-216', empId: 'EMP05', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 350, note: 'ติดฉลากแม่สวิง', photoBase64: '', paid: false },
+        { id: 'ATT-217', empId: 'EMP06', date: '2026-12-01', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 0, wageEarned: 360, note: 'ช่วยกวนกะทิ', photoBase64: '', paid: false },
+        { id: 'ATT-218', empId: 'EMP06', date: '2026-12-03', timeIn: '08:00', timeOut: '17:00', shiftType: 'hourly', regularHours: 8, otHours: 1, wageEarned: 428, note: 'ล้างกระทะทองเหลือง', photoBase64: '', paid: false }
       ],
       ledger: [
         { id: 'LED-01', empId: 'EMP01', date: '2026-11-30', type: 'payout', amount: -580, settledAttendanceAmount: 580, note: 'ตัดยอดจ่ายค่าแรงสิ้นเดือน พ.ย. 69', slipBase64: '' },
@@ -1104,10 +1120,70 @@
       return (n < 0 ? '-' : '') + '฿' + Math.abs(n).toLocaleString('th-TH', { maximumFractionDigits: 0 });
     }
 
+    // แปลงค่าเวลาทุกแบบ (รวมถึงค่า 1899-12-30T...Z จาก Google Sheets) ให้เป็น HH:mm ที่ถูกต้องตรงกันทั้ง PC และมือถือ
+    function fmtTimeClean(val) {
+      if (val === null || val === undefined) return '';
+      const s = String(val).trim();
+      if (!s) return '';
+      if (/^\d{1,2}:\d{2}$/.test(s)) {
+        const [h, m] = s.split(':');
+        return `${String(parseInt(h, 10)).padStart(2, '0')}:${m}`;
+      }
+      if (/^\d{1,2}:\d{2}:\d{2}/.test(s)) {
+        const [h, m] = s.split(':');
+        return `${String(parseInt(h, 10)).padStart(2, '0')}:${m}`;
+      }
+      if (s.includes('T') || s.includes('1899') || s.includes('1900')) {
+        const dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+          // แปลงเป็นเวลาไทย UTC+7 (Asia/Bangkok) เพื่อให้เวลาตรงกันทุกอุปกรณ์
+          try {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Asia/Bangkok',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false
+            }).formatToParts(dt);
+            const hh = parts.find(p => p.type === 'hour')?.value;
+            const mm = parts.find(p => p.type === 'minute')?.value;
+            if (hh && mm) return `${hh}:${mm}`;
+          } catch (e) {}
+          return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        }
+      }
+      return s;
+    }
+
+    function fmtDateClean(val) {
+      if (!val) return TODAY_STR;
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      if (s.includes('T')) {
+        const dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+          try {
+            const parts = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'Asia/Bangkok',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            }).formatToParts(dt);
+            const y = parts.find(p => p.type === 'year')?.value;
+            const m = parts.find(p => p.type === 'month')?.value;
+            const d = parts.find(p => p.type === 'day')?.value;
+            if (y && m && d) return `${y}-${m}-${d}`;
+          } catch (e) {}
+          return s.slice(0, 10);
+        }
+      }
+      return s;
+    }
+
     function fmtDateThai(dateStr) {
       if (!dateStr) return '-';
-      const p = dateStr.split('-');
-      if (p.length !== 3) return dateStr;
+      const clean = fmtDateClean(dateStr);
+      const p = clean.split('-');
+      if (p.length !== 3) return clean;
       const m = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][parseInt(p[1], 10) - 1] || p[1];
       return `${parseInt(p[2], 10)} ${m} ${String(parseInt(p[0], 10) + 543).slice(-2)}`;
     }
@@ -1120,15 +1196,70 @@
       return `<div class="${sizeClass} rounded-xl bg-crimson-700 text-gold-300 font-display font-bold ${textClass} flex items-center justify-center border border-gold-400 shrink-0">${label}</div>`;
     }
 
-    function computeEntryWage(emp, shiftType, regularHours, otHours) {
+    function getEffectiveHourlyRate(emp) {
       if (!emp) return 0;
-      const base = shiftType === 'full_day' ? (Number(emp.dailyRate) || 0)
-        : (shiftType === 'half_day' ? Math.round((Number(emp.dailyRate) || 0) * 0.5)
-        : Math.round((Number(regularHours) || 0) * (Number(emp.hourlyRate) || 0)));
-      return base + Math.round((Number(otHours) || 0) * (Number(emp.otRate) || 0));
+      const hr = Number(emp.hourlyRate) || 0;
+      if (hr > 0) return hr;
+      const dr = Number(emp.dailyRate) || 0;
+      return dr > 0 ? Math.round((dr / 8) * 100) / 100 : 0;
     }
 
-    function isDateInCurrentWeek(d) { return d >= '2026-11-30' && d <= '2026-12-06'; }
+    // คำนวณชั่วโมงทำงานจริง และชั่วโมง OT อัตโนมัติหลัง 17:30 น. (5 โมงครึ่ง)
+    function computeAutoHoursAndOt(timeInStr, timeOutStr) {
+      const cleanIn = fmtTimeClean(timeInStr) || '08:00';
+      const cleanOut = fmtTimeClean(timeOutStr);
+      if (!cleanOut) {
+        return { regularHours: 0, otHours: 0, totalHours: 0 };
+      }
+      const [inH, inM] = cleanIn.split(':').map(Number);
+      const [outH, outM] = cleanOut.split(':').map(Number);
+      const inMins = (inH || 0) * 60 + (inM || 0);
+      let outMins = (outH || 0) * 60 + (outM || 0);
+      if (outMins < inMins) outMins += 24 * 60; // กรณีข้ามเที่ยงคืน
+
+      // ชั่วโมงปกติ: นับตั้งแต่เวลาเข้างานจนถึงไม่เกิน 17:30 น.
+      const regEndMins = Math.min(outMins, OT_CUTOFF_MINUTES);
+      let regSpanMins = Math.max(0, regEndMins - inMins);
+      // หักพักเที่ยง 1 ชั่วโมงหากช่วงเวลาทำงานปกติเกิน 5 ชั่วโมง (เช่น เข้าเช้าออกเย็น)
+      if (regSpanMins > 5 * 60) {
+        regSpanMins -= 60;
+      }
+      const regularHours = Math.round((regSpanMins / 60) * 100) / 100;
+
+      // ชั่วโมง OT: นับอัตโนมัติเฉพาะเวลาที่ทำหลัง 17:30 น. (5 โมงครึ่ง)
+      const otStartMins = Math.max(inMins, OT_CUTOFF_MINUTES);
+      const otSpanMins = Math.max(0, outMins - otStartMins);
+      const otHours = Math.round((otSpanMins / 60) * 100) / 100;
+
+      return {
+        regularHours,
+        otHours,
+        totalHours: Math.round((regularHours + otHours) * 100) / 100
+      };
+    }
+
+    // คิดค่าแรงตามชั่วโมงทำงานจริงทั้งหมด + ค่า OT อัตโนมัติตามเรทที่ตั้งไว้
+    function computeEntryWage(emp, shiftType, regularHours, otHours) {
+      if (!emp) return 0;
+      const hourlyRate = getEffectiveHourlyRate(emp);
+      const otRate = Number(emp.otRate) || hourlyRate;
+      const regPay = (Number(regularHours) || 0) * hourlyRate;
+      const otPay = (Number(otHours) || 0) * otRate;
+      return Math.round(regPay + otPay);
+    }
+
+    function isDateInCurrentWeek(dStr) {
+      if (!dStr) return false;
+      const clean = fmtDateClean(dStr);
+      const now = new Date();
+      const dayOfWeek = now.getDay(); // 0 (Sun) - 6 (Sat)
+      const diffToMonday = (dayOfWeek + 6) % 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+      const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+      const monStr = getLocalTodayStr(monday);
+      const sunStr = getLocalTodayStr(sunday);
+      return clean >= monStr && clean <= sunStr;
+    }
 
     function getEmployeeFinancials(empId, filterMonth = 'all') {
       const empRecords = state.attendance.filter(a => a.empId === empId);
@@ -1136,12 +1267,14 @@
       let todayWage = 0, todayRecord = null, weekWage = 0, weekDays = 0, monthWage = 0, monthDays = 0, allTimeWorkWage = 0, unpaidWorkWage = 0;
 
       empRecords.forEach(r => {
-        const w = Number(r.wageEarned) || 0;
+        const hasClockedOut = Boolean(fmtTimeClean(r.timeOut));
+        const w = hasClockedOut ? (Number(r.wageEarned) || 0) : 0;
+        const cleanDate = fmtDateClean(r.date);
         allTimeWorkWage += w;
         if (!r.paid) unpaidWorkWage += w;
-        if (r.date === TODAY_STR) { todayWage += w; todayRecord = r; }
-        if (isDateInCurrentWeek(r.date)) { weekWage += w; weekDays += (r.shiftType === 'half_day' ? 0.5 : 1); }
-        if (filterMonth === 'all' || r.date.startsWith(filterMonth)) { monthWage += w; monthDays += (r.shiftType === 'half_day' ? 0.5 : 1); }
+        if (cleanDate === TODAY_STR) { todayWage += w; todayRecord = r; }
+        if (isDateInCurrentWeek(cleanDate)) { weekWage += w; if (hasClockedOut) weekDays += 1; }
+        if (filterMonth === 'all' || cleanDate.startsWith(filterMonth)) { monthWage += w; if (hasClockedOut) monthDays += 1; }
       });
 
       let netAdjustmentsAllTime = 0, totalCashPaidOut = 0, residualUnpaidAdjustment = 0;
@@ -1165,8 +1298,21 @@
     }
 
     function updateClock() {
-      const el = document.getElementById('liveClockTime');
-      if (el) el.textContent = new Date().toLocaleTimeString('th-TH', { hour12: false });
+      const now = new Date();
+      const currentToday = getLocalTodayStr(now);
+      if (currentToday !== TODAY_STR) {
+        TODAY_STR = currentToday;
+      }
+      const elTime = document.getElementById('liveClockTime');
+      if (elTime) {
+        elTime.textContent = now.toLocaleTimeString('th-TH', { hour12: false });
+      }
+      const elDate = document.getElementById('liveClockDate');
+      if (elDate) {
+        const days = ['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
+        const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        elDate.textContent = `${days[now.getDay()]}ที่ ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear() + 543}`;
+      }
     }
 
     function setAppMode(mode) {
@@ -1189,6 +1335,7 @@
     }
 
     function verifyOwnerPin() {
+      pauseSyncDuringInteraction(10000);
       if (document.getElementById('ownerPinInput').value.trim() === state.ownerPin) {
         ownerUnlocked = true;
         closeModal('modalOwnerPin');
@@ -1225,8 +1372,8 @@
       const grid = document.getElementById('employeeButtonsGrid');
       if (!grid) return;
 
-      const activeTodayIds = new Set(state.attendance.filter(a => a.date === TODAY_STR && a.timeIn && !a.timeOut).map(a => a.empId));
-      const doneTodayIds = new Set(state.attendance.filter(a => a.date === TODAY_STR && a.timeIn && a.timeOut).map(a => a.empId));
+      const activeTodayIds = new Set(state.attendance.filter(a => fmtDateClean(a.date) === TODAY_STR && fmtTimeClean(a.timeIn) && !fmtTimeClean(a.timeOut)).map(a => a.empId));
+      const doneTodayIds = new Set(state.attendance.filter(a => fmtDateClean(a.date) === TODAY_STR && fmtTimeClean(a.timeIn) && fmtTimeClean(a.timeOut)).map(a => a.empId));
       document.getElementById('activeWorkingCountBadge').textContent = `กำลังเข้างาน ${activeTodayIds.size} คน`;
 
       const list = state.employees.filter(e => e.active !== false && (e.nickname.toLowerCase().includes(q) || e.fullName.toLowerCase().includes(q) || e.role.toLowerCase().includes(q)));
@@ -1303,10 +1450,11 @@
         avatarBox.textContent = emp.nickname.slice(0, 2);
       }
 
+      const effHourly = getEffectiveHourlyRate(emp);
       document.getElementById('selEmpName').textContent = `${emp.nickname} (${emp.fullName})`;
-      document.getElementById('selEmpRoleAndRate').textContent = `${emp.role} • เรท ${fmtBaht(emp.dailyRate)}/วัน (OT ${fmtBaht(emp.otRate)}/ชม.)`;
+      document.getElementById('selEmpRoleAndRate').textContent = `${emp.role} • เรท ${fmtBaht(effHourly)}/ชม. (OT หลัง 17:30 น. ${fmtBaht(emp.otRate)}/ชม.)`;
 
-      const todayRec = state.attendance.find(a => a.empId === emp.id && a.date === TODAY_STR);
+      const todayRec = state.attendance.find(a => a.empId === emp.id && fmtDateClean(a.date) === TODAY_STR);
       const infoEl = document.getElementById('selEmpTodayShiftInfo');
 
       if (!todayRec) {
@@ -1314,13 +1462,17 @@
         pill.textContent = 'รอลงชื่อเข้างาน';
         infoEl.textContent = 'วันนี้ยังไม่ได้ลงเวลา กดปุ่ม "ลงชื่อเข้างาน" สีเขียวด้านล่างได้เลย';
       } else if (todayRec.timeIn && !todayRec.timeOut) {
+        const cleanIn = fmtTimeClean(todayRec.timeIn);
         pill.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        pill.textContent = `เข้างานแล้ว (${todayRec.timeIn} น.)`;
-        infoEl.textContent = `เข้างานเวลา ${todayRec.timeIn} น. • เมื่อเลิกงานให้กดปุ่ม "ลงชื่อออกงาน"`;
+        pill.textContent = `เข้างานแล้ว (${cleanIn} น.)`;
+        infoEl.textContent = `เข้างานเวลา ${cleanIn} น. • เมื่อเลิกงานให้กดปุ่ม "ลงชื่อออกงาน" เพื่อสรุปชั่วโมงและ OT อัตโนมัติ`;
       } else {
+        const cleanIn = fmtTimeClean(todayRec.timeIn);
+        const cleanOut = fmtTimeClean(todayRec.timeOut);
         pill.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
-        pill.textContent = `ลงเวลาครบแล้ว (${todayRec.timeIn}-${todayRec.timeOut})`;
-        infoEl.textContent = `วันนี้ลงเวลาครบแล้ว ค่าแรงวันนี้ ${fmtBaht(todayRec.wageEarned)}`;
+        pill.textContent = `ลงเวลาครบแล้ว (${cleanIn} - ${cleanOut} น.)`;
+        const otLabel = Number(todayRec.otHours) > 0 ? ` + OT ${todayRec.otHours} ชม.` : '';
+        infoEl.textContent = `สรุปงานวันนี้: ปกติ ${todayRec.regularHours} ชม.${otLabel} • ค่าแรงรวม ${fmtBaht(todayRec.wageEarned)}`;
       }
     }
 
@@ -1328,72 +1480,104 @@
       const emp = state.employees.find(e => e.id === state.selectedEmpId);
       if (!emp) return showToast('กรุณาเลือกชื่อพนักงานก่อนลงชื่อเข้างาน', 'warning');
 
-      const existing = state.attendance.find(a => a.empId === emp.id && a.date === TODAY_STR);
-      const timeStr = new Date().toTimeString().slice(0, 5);
-      const shiftType = document.getElementById('clockShiftType').value;
-      const otHours = parseFloat(document.getElementById('clockOtHours').value) || 0;
+      pauseSyncDuringInteraction(15000);
+      TODAY_STR = getLocalTodayStr();
+      const existing = state.attendance.find(a => a.empId === emp.id && fmtDateClean(a.date) === TODAY_STR);
+      const timeStr = fmtTimeClean(new Date().toTimeString().slice(0, 5));
       const note = document.getElementById('clockNoteInput').value.trim() || 'เข้างานปกติ';
 
       if (existing && existing.timeIn && !existing.timeOut) {
-        return showToast(`${emp.nickname} ลงชื่อเข้างานวันนี้ไปแล้วเมื่อ ${existing.timeIn} น.`, 'info');
+        return showToast(`${emp.nickname} ลงชื่อเข้างานวันนี้ไปแล้วเมื่อ ${fmtTimeClean(existing.timeIn)} น.`, 'info');
       }
 
-      const estimatedWage = computeEntryWage(emp, shiftType, shiftType === 'half_day' ? 4 : 8, otHours);
       if (existing) {
-        Object.assign(existing, { timeIn: timeStr, timeOut: '', shiftType, otHours, wageEarned: estimatedWage, note });
+        Object.assign(existing, {
+          date: TODAY_STR,
+          timeIn: timeStr,
+          timeOut: '',
+          shiftType: 'hourly',
+          regularHours: 0,
+          otHours: 0,
+          wageEarned: 0,
+          note
+        });
         if (pendingClockPhotoBase64) existing.photoBase64 = pendingClockPhotoBase64;
       } else {
         state.attendance.unshift({
-          id: 'ATT-' + Date.now(), empId: emp.id, date: TODAY_STR, timeIn: timeStr, timeOut: '',
-          shiftType, regularHours: shiftType === 'half_day' ? 4 : 8, otHours, wageEarned: estimatedWage,
-          note, photoBase64: pendingClockPhotoBase64 || '', paid: false
+          id: 'ATT-' + Date.now(),
+          empId: emp.id,
+          date: TODAY_STR,
+          timeIn: timeStr,
+          timeOut: '',
+          shiftType: 'hourly',
+          regularHours: 0,
+          otHours: 0,
+          wageEarned: 0,
+          note,
+          photoBase64: pendingClockPhotoBase64 || '',
+          paid: false
         });
       }
 
       pendingClockPhotoBase64 = '';
       document.getElementById('clockPhotoStatusLabel').textContent = 'ถ่าย/เลือกรูป';
+      document.getElementById('clockNoteInput').value = '';
       saveState();
       renderEmployeeView();
-      showToast(`บันทึกเข้างานสำเร็จ: ${emp.nickname} เวลา ${timeStr} น.`, 'success');
+      showToast(`บันทึกเข้างานสำเร็จ: ${emp.nickname} เวลา ${timeStr} น. (รอคำนวณค่าแรงเมื่อลงชื่อออกงาน)`, 'success');
     }
 
     function handleClockOut() {
       const emp = state.employees.find(e => e.id === state.selectedEmpId);
       if (!emp) return showToast('กรุณาเลือกชื่อพนักงานก่อนลงชื่อออกงาน', 'warning');
 
-      const timeOutStr = new Date().toTimeString().slice(0, 5);
-      const shiftType = document.getElementById('clockShiftType').value;
-      const otHours = parseFloat(document.getElementById('clockOtHours').value) || 0;
+      pauseSyncDuringInteraction(15000);
+      TODAY_STR = getLocalTodayStr();
+      const timeOutStr = fmtTimeClean(new Date().toTimeString().slice(0, 5));
       const noteInput = document.getElementById('clockNoteInput').value.trim();
 
-      let rec = state.attendance.find(a => a.empId === emp.id && a.date === TODAY_STR);
+      let rec = state.attendance.find(a => a.empId === emp.id && fmtDateClean(a.date) === TODAY_STR)
+        || state.attendance.find(a => a.empId === emp.id && fmtTimeClean(a.timeIn) && !fmtTimeClean(a.timeOut));
       if (!rec) {
         rec = {
-          id: 'ATT-' + Date.now(), empId: emp.id, date: TODAY_STR, timeIn: '08:00', timeOut: timeOutStr,
-          shiftType, regularHours: shiftType === 'half_day' ? 4 : 8, otHours, wageEarned: 0,
-          note: noteInput || 'ลงชื่อออกงาน', photoBase64: pendingClockPhotoBase64 || '', paid: false
+          id: 'ATT-' + Date.now(),
+          empId: emp.id,
+          date: TODAY_STR,
+          timeIn: '08:00',
+          timeOut: timeOutStr,
+          shiftType: 'hourly',
+          regularHours: 0,
+          otHours: 0,
+          wageEarned: 0,
+          note: noteInput || 'เข้างานปกติ',
+          photoBase64: pendingClockPhotoBase64 || '',
+          paid: false
         };
         state.attendance.unshift(rec);
       } else {
+        rec.timeIn = fmtTimeClean(rec.timeIn) || '08:00';
         rec.timeOut = timeOutStr;
-        rec.shiftType = shiftType;
-        rec.otHours = otHours;
+        rec.shiftType = 'hourly';
         if (noteInput) rec.note = noteInput;
         if (pendingClockPhotoBase64) rec.photoBase64 = pendingClockPhotoBase64;
       }
 
-      const [inH, inM] = (rec.timeIn || '08:00').split(':').map(Number);
-      const [outH, outM] = (rec.timeOut || '17:00').split(':').map(Number);
-      let diff = Math.max(1, ((outH * 60 + outM) - (inH * 60 + inM)) / 60);
-      if (diff > 5) diff = Math.max(1, diff - 1);
-      rec.regularHours = shiftType === 'half_day' ? 4 : Math.round(diff * 10) / 10;
-      rec.wageEarned = computeEntryWage(emp, rec.shiftType, rec.regularHours, rec.otHours);
+      const calc = computeAutoHoursAndOt(rec.timeIn, rec.timeOut);
+      rec.regularHours = calc.regularHours;
+      rec.otHours = calc.otHours;
+      rec.wageEarned = computeEntryWage(emp, 'hourly', rec.regularHours, rec.otHours);
+
+      const summaryDetail = `ปกติ ${rec.regularHours} ชม.${rec.otHours > 0 ? ` + OT ${rec.otHours} ชม.` : ''}`;
+      if (!noteInput && (!rec.note || rec.note === 'เข้างานปกติ' || rec.note.startsWith('สรุปงาน:'))) {
+        rec.note = `สรุปงาน: ${summaryDetail}`;
+      }
 
       pendingClockPhotoBase64 = '';
       document.getElementById('clockPhotoStatusLabel').textContent = 'ถ่าย/เลือกรูป';
+      document.getElementById('clockNoteInput').value = '';
       saveState();
       renderEmployeeView();
-      showToast(`ลงชื่อออกงานสำเร็จ: ${emp.nickname} ค่าแรงวันนี้ ${fmtBaht(rec.wageEarned)}`, 'success');
+      showToast(`ลงชื่อออกงานสำเร็จ (${rec.timeIn} - ${rec.timeOut} น.): ${summaryDetail} = ${fmtBaht(rec.wageEarned)}`, 'success');
     }
 
     function setEmpHistorySubTab(tab) {
@@ -1430,8 +1614,10 @@
 
       document.getElementById('empDashTitle').textContent = `สรุปยอดค่าแรงของ: ${emp.nickname} (${emp.fullName})`;
       document.getElementById('empKpiToday').textContent = fmtBaht(fin.todayWage);
+      const tInClean = fin.todayRecord ? fmtTimeClean(fin.todayRecord.timeIn) : '';
+      const tOutClean = fin.todayRecord ? fmtTimeClean(fin.todayRecord.timeOut) : '';
       document.getElementById('empKpiTodaySub').textContent = fin.todayRecord
-        ? (fin.todayRecord.timeOut ? `${fin.todayRecord.timeIn}-${fin.todayRecord.timeOut}` : `เข้า ${fin.todayRecord.timeIn} น.`)
+        ? (tOutClean ? `${tInClean} - ${tOutClean} น.` : `เข้า ${tInClean} น. (กำลังทำ)`)
         : 'ยังไม่ลงเวลาวันนี้';
       document.getElementById('empKpiWeek').textContent = fmtBaht(fin.weekWage);
       document.getElementById('empKpiWeekSub').textContent = `สัปดาห์นี้ ${fin.weekDays} วัน`;
@@ -1444,23 +1630,28 @@
       document.getElementById('empTotalAdjustedAllTime').textContent = (fin.netAdjustmentsAllTime >= 0 ? '+' : '') + fmtBaht(fin.netAdjustmentsAllTime);
       document.getElementById('empTotalPaidAllTime').textContent = fmtBaht(fin.totalCashPaidOut);
 
-      const records = state.attendance.filter(a => a.empId === emp.id && (filterMonth === 'all' || a.date.startsWith(filterMonth))).sort((a, b) => b.date.localeCompare(a.date));
+      const records = state.attendance.filter(a => a.empId === emp.id && (filterMonth === 'all' || fmtDateClean(a.date).startsWith(filterMonth))).sort((a, b) => fmtDateClean(b.date).localeCompare(fmtDateClean(a.date)));
       const attTbody = document.getElementById('empAttendanceTbody');
       attTbody.innerHTML = records.length === 0
         ? `<tr><td colspan="5" class="py-6 text-center text-gray-400">ไม่มีประวัติลงเวลาในเดือนที่เลือก</td></tr>`
         : records.map(r => {
-            const shiftBadge = r.shiftType === 'half_day' ? 'ครึ่งวัน' : (r.shiftType === 'hourly' ? `${r.regularHours} ชม.` : 'เต็มวัน');
-            const otText = Number(r.otHours) > 0 ? `<span class="text-crimson-700 font-semibold">+OT ${r.otHours}</span>` : '';
+            const cleanIn = fmtTimeClean(r.timeIn) || '-';
+            const cleanOut = fmtTimeClean(r.timeOut);
+            const isWorking = !cleanOut;
+            const regHrs = Number(r.regularHours) || 0;
+            const otHrs = Number(r.otHours) || 0;
+            const shiftBadge = isWorking ? '<span class="text-emerald-700 font-medium">รอสรุปตอนออก</span>' : `${regHrs} ชม.`;
+            const otText = otHrs > 0 ? `<span class="text-crimson-700 font-semibold">+OT ${otHrs} ชม.</span>` : '';
             const statusBadge = r.paid
-              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">จ่ายแล้ว</span>'
-              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">คงค้าง</span>';
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">จ่ายแล้ว</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">คงค้าง</span>';
             const photoThumb = r.photoBase64 ? `<img src="${r.photoBase64}" onclick="previewImageModal('${r.photoBase64}','รูปลงเวลา ${fmtDateThai(r.date)}')" class="w-7 h-7 rounded-lg object-cover border border-gold-400 inline-block ml-1 cursor-pointer" title="ดูรูปถ่าย" />` : '';
             return `
               <tr class="hover:bg-cream-50/70">
                 <td class="py-2.5 px-2.5 font-medium text-gray-900"><div>${fmtDateThai(r.date)}</div><div class="text-[11px] text-gray-500">${r.note || ''}</div></td>
-                <td class="py-2.5 px-2.5 text-gray-700">${r.timeIn || '-'} - ${r.timeOut || '<span class="text-emerald-700 font-semibold">ทำอยู่</span>'}</td>
+                <td class="py-2.5 px-2.5 text-gray-800 font-medium whitespace-nowrap">${cleanIn} - ${cleanOut ? cleanOut + ' น.' : '<span class="text-emerald-700 font-semibold">กำลังทำงาน</span>'}</td>
                 <td class="py-2.5 px-2.5 text-gray-700">${shiftBadge} ${otText}</td>
-                <td class="py-2.5 px-2.5 text-right font-display font-bold text-gray-900">${fmtBaht(r.wageEarned)}</td>
+                <td class="py-2.5 px-2.5 text-right font-display font-bold text-gray-900">${isWorking ? '<span class="text-xs text-emerald-700 font-semibold">รอลงชื่อออก</span>' : fmtBaht(r.wageEarned)}</td>
                 <td class="py-2.5 px-2.5 text-center">${statusBadge}${photoThumb}</td>
               </tr>`;
           }).join('');
@@ -1520,7 +1711,7 @@
 
     function renderOwnerDashboard() {
       const activeEmps = state.employees.filter(e => e.active !== false);
-      const todayRecs = state.attendance.filter(a => a.date === TODAY_STR);
+      const todayRecs = state.attendance.filter(a => fmtDateClean(a.date) === TODAY_STR);
       const todayWageSum = todayRecs.reduce((s, r) => s + (Number(r.wageEarned) || 0), 0);
 
       document.getElementById('ownerKpiTodayStaff').textContent = `${todayRecs.length} / ${activeEmps.length} คน`;
@@ -1529,9 +1720,10 @@
 
       let factoryPeriodTotal = 0, factoryTotalUnpaid = 0, factoryTotalPaid = 0;
       const rowsHtml = [], chartLabels = [], chartPaidData = [], chartUnpaidData = [];
+      const currentMonthPrefix = TODAY_STR.slice(0, 7);
 
       activeEmps.forEach(emp => {
-        const fin = getEmployeeFinancials(emp.id, '2026-12');
+        const fin = getEmployeeFinancials(emp.id, currentMonthPrefix);
         const periodWage = state.ownerPeriodMode === 'week' ? fin.weekWage : (state.ownerPeriodMode === 'month' ? fin.monthWage : fin.allTimeWorkWage);
         const periodDays = state.ownerPeriodMode === 'week' ? fin.weekDays : (state.ownerPeriodMode === 'month' ? fin.monthDays : state.attendance.filter(a => a.empId === emp.id).length);
 
@@ -1557,7 +1749,7 @@
               </div>
             </td>
             <td class="py-3 px-2.5 text-xs text-gray-700">
-              <div><strong class="text-crimson-800">${fmtBaht(emp.dailyRate)}</strong>/วัน</div>
+              <div><strong class="text-crimson-800">${fmtBaht(getEffectiveHourlyRate(emp))}</strong>/ชม.</div>
               <div class="text-[11px] text-gray-500">OT ${fmtBaht(emp.otRate)}/ชม.</div>
             </td>
             <td class="py-3 px-2.5 text-center font-semibold text-gray-800">${periodDays} วัน</td>
@@ -1654,16 +1846,16 @@
 
           <div class="grid grid-cols-3 gap-2 pt-1">
             <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">ค่าแรง/วัน (฿)</label>
-              <input id="rateDaily_${emp.id}" type="number" value="${emp.dailyRate}" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-crimson-900 rounded-xl border border-gold-400 bg-white" />
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">ฐาน/วัน (8 ชม.)</label>
+              <input id="rateDaily_${emp.id}" type="number" value="${emp.dailyRate}" oninput="syncHourlyFromDailyCard('${emp.id}')" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-gray-700 rounded-xl border border-gray-300 bg-white" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">รายชั่วโมง (฿)</label>
-              <input id="rateHourly_${emp.id}" type="number" value="${emp.hourlyRate}" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-gray-800 rounded-xl border border-gray-300 bg-white" />
+              <label class="block text-[11px] font-semibold text-crimson-800 mb-1">เรท/ชม.จริง (฿)</label>
+              <input id="rateHourly_${emp.id}" type="number" step="0.5" value="${getEffectiveHourlyRate(emp)}" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-crimson-900 rounded-xl border-2 border-gold-400 bg-white" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">OT/ชม. (฿)</label>
-              <input id="rateOt_${emp.id}" type="number" value="${emp.otRate}" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-emerald-800 rounded-xl border border-gray-300 bg-white" />
+              <label class="block text-[11px] font-semibold text-emerald-800 mb-1">OT หลัง 17:30/ชม.</label>
+              <input id="rateOt_${emp.id}" type="number" step="0.5" value="${emp.otRate}" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-emerald-800 rounded-xl border-2 border-emerald-400 bg-white" />
             </div>
           </div>
 
@@ -1692,20 +1884,36 @@
       showToast(`อัปโหลดรูปภาพของ ${emp.nickname} เรียบร้อย`, 'success');
     }
 
+    function syncHourlyFromDailyCard(empId) {
+      const dailyVal = parseFloat(document.getElementById(`rateDaily_${empId}`)?.value) || 0;
+      const hourlyEl = document.getElementById(`rateHourly_${empId}`);
+      if (hourlyEl && dailyVal > 0) {
+        hourlyEl.value = Math.round((dailyVal / 8) * 100) / 100;
+      }
+    }
+
     function saveEmployeeRate(empId) {
+      pauseSyncDuringInteraction(15000);
       const emp = state.employees.find(e => e.id === empId);
       if (!emp) return;
       emp.dailyRate = parseFloat(document.getElementById(`rateDaily_${empId}`).value) || 0;
-      emp.hourlyRate = parseFloat(document.getElementById(`rateHourly_${empId}`).value) || 0;
+      emp.hourlyRate = parseFloat(document.getElementById(`rateHourly_${empId}`).value) || (emp.dailyRate > 0 ? Math.round((emp.dailyRate / 8) * 100) / 100 : 0);
       emp.otRate = parseFloat(document.getElementById(`rateOt_${empId}`).value) || 0;
       if (document.getElementById(`recalcUnpaid_${empId}`).checked) {
         state.attendance.forEach(a => {
-          if (a.empId === empId && !a.paid) a.wageEarned = computeEntryWage(emp, a.shiftType, a.regularHours, a.otHours);
+          if (a.empId === empId && !a.paid && fmtTimeClean(a.timeOut)) {
+            const calc = computeAutoHoursAndOt(a.timeIn, a.timeOut);
+            const regH = Number(a.regularHours) > 0 ? Number(a.regularHours) : calc.regularHours;
+            const otH = a.otHours !== undefined ? Number(a.otHours) : calc.otHours;
+            a.regularHours = regH;
+            a.otHours = otH;
+            a.wageEarned = computeEntryWage(emp, 'hourly', regH, otH);
+          }
         });
       }
       saveState();
       renderOwnerView();
-      showToast(`บันทึกเรทค่าแรงของ ${emp.nickname} เรียบร้อย`, 'success');
+      showToast(`บันทึกเรทค่าแรงรายชั่วโมง (${fmtBaht(emp.hourlyRate)}/ชม. | OT ${fmtBaht(emp.otRate)}/ชม.) ของ ${emp.nickname} เรียบร้อย`, 'success');
     }
 
     function openEmployeeModal(empId = '') {
@@ -1997,23 +2205,25 @@
         ? `<tr><td colspan="8" class="py-8 text-center text-gray-400">ไม่พบบันทึกเวลาตามเงื่อนไขที่เลือก</td></tr>`
         : logs.map(r => {
             const emp = state.employees.find(e => e.id === r.empId);
-            const shiftText = r.shiftType === 'half_day' ? 'ครึ่งวัน' : (r.shiftType === 'hourly' ? `${r.regularHours} ชม.` : 'เต็มวัน');
-            const otBadge = Number(r.otHours) > 0 ? `<span class="text-crimson-700 font-semibold">+OT ${r.otHours}</span>` : '';
-            const paidBadge = `<button onclick="toggleAttendancePaidStatus('${r.id}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${r.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.paid ? 'ตัดยอดแล้ว' : 'คงค้าง'}</button>`;
+            const cleanIn = fmtTimeClean(r.timeIn) || '-';
+            const cleanOut = fmtTimeClean(r.timeOut);
+            const shiftText = !cleanOut ? 'กำลังทำงาน' : `${Number(r.regularHours) || 0} ชม.`;
+            const otBadge = Number(r.otHours) > 0 ? `<span class="text-crimson-700 font-semibold">+OT ${r.otHours} ชม.</span>` : '';
+            const paidBadge = `<button type="button" onclick="toggleAttendancePaidStatus('${r.id}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${r.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.paid ? 'ตัดยอดแล้ว' : 'คงค้าง'}</button>`;
             const photoImg = r.photoBase64 ? `<img src="${r.photoBase64}" onclick="previewImageModal('${r.photoBase64}','รูปลงเวลา ${fmtDateThai(r.date)}')" class="w-7 h-7 rounded-lg object-cover border border-gold-400 inline-block ml-1 cursor-pointer" />` : '';
             return `
               <tr class="hover:bg-cream-50/80">
-                <td class="py-2.5 px-2.5 font-medium text-gray-900">${fmtDateThai(r.date)}</td>
+                <td class="py-2.5 px-2.5 font-medium text-gray-900 whitespace-nowrap">${fmtDateThai(r.date)}</td>
                 <td class="py-2.5 px-2.5 font-display font-bold text-crimson-900">${emp ? emp.nickname : r.empId}</td>
-                <td class="py-2.5 px-2.5 text-gray-700">${r.timeIn || '-'} - ${r.timeOut || '<span class="text-emerald-700 font-semibold">ทำอยู่</span>'}</td>
+                <td class="py-2.5 px-2.5 text-gray-800 font-medium whitespace-nowrap">${cleanIn} - ${cleanOut ? cleanOut + ' น.' : '<span class="text-emerald-700 font-semibold">กำลังทำงาน</span>'}</td>
                 <td class="py-2.5 px-2.5 text-gray-700">${shiftText} ${otBadge}</td>
                 <td class="py-2.5 px-2.5 text-gray-600">${r.note || '-'} ${photoImg}</td>
                 <td class="py-2.5 px-2.5 text-right font-display font-bold text-gray-900">${fmtBaht(r.wageEarned)}</td>
                 <td class="py-2.5 px-2.5 text-center">${paidBadge}</td>
                 <td class="py-2.5 px-2.5 text-center">
                   <div class="flex items-center justify-center gap-1">
-                    <button onclick="openEditAttendanceModal('${r.id}')" class="px-2 py-1 rounded-lg bg-cream-100 text-crimson-800 border border-gold-400 text-xs font-semibold">แก้ไข</button>
-                    <button onclick="deleteAttendanceRecord('${r.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">ลบ</button>
+                    <button type="button" onclick="openEditAttendanceModal('${r.id}')" class="px-2 py-1 rounded-lg bg-cream-100 text-crimson-800 border border-gold-400 text-xs font-semibold">แก้ไข</button>
+                    <button type="button" onclick="deleteAttendanceRecord('${r.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">ลบ</button>
                   </div>
                 </td>
               </tr>`;
@@ -2037,14 +2247,14 @@
     }
 
     function openAddManualAttendanceModal() {
+      pauseSyncDuringInteraction(15000);
       document.getElementById('editAttEmpId').innerHTML = state.employees.map(e => `<option value="${e.id}">${e.nickname} (${e.fullName})</option>`).join('');
       document.getElementById('editAttId').value = '';
-      document.getElementById('attModalTitle').textContent = 'เพิ่มบันทึกเวลาและค่าแรงย้อนหลัง';
+      document.getElementById('attModalTitle').textContent = 'เพิ่มบันทึกเวลาและค่าแรงย้อนหลัง (คิดตามชั่วโมงจริง)';
       document.getElementById('editAttDate').value = TODAY_STR;
       document.getElementById('editAttTimeIn').value = '08:00';
-      document.getElementById('editAttTimeOut').value = '17:00';
-      document.getElementById('editAttShiftType').value = 'full_day';
-      document.getElementById('editAttOtHours').value = '0';
+      document.getElementById('editAttTimeOut').value = '17:30';
+      document.getElementById('editAttShiftType').value = 'hourly';
       document.getElementById('editAttPaidStatus').value = 'false';
       document.getElementById('editAttNote').value = 'ลงเวลาย้อนหลังโดยเจ้าของ';
       pendingEditAttPhotoBase64 = '';
@@ -2054,17 +2264,20 @@
     }
 
     function openEditAttendanceModal(attId) {
+      pauseSyncDuringInteraction(15000);
       const rec = state.attendance.find(a => a.id === attId);
       if (!rec) return;
       document.getElementById('editAttEmpId').innerHTML = state.employees.map(e => `<option value="${e.id}">${e.nickname} (${e.fullName})</option>`).join('');
       document.getElementById('editAttId').value = rec.id;
       document.getElementById('attModalTitle').textContent = 'แก้ไขเวลาและยอดค่าแรงย้อนหลัง';
       document.getElementById('editAttEmpId').value = rec.empId;
-      document.getElementById('editAttDate').value = rec.date;
-      document.getElementById('editAttTimeIn').value = rec.timeIn || '08:00';
-      document.getElementById('editAttTimeOut').value = rec.timeOut || '17:00';
-      document.getElementById('editAttShiftType').value = rec.shiftType || 'full_day';
-      document.getElementById('editAttOtHours').value = rec.otHours || 0;
+      document.getElementById('editAttDate').value = fmtDateClean(rec.date);
+      document.getElementById('editAttTimeIn').value = fmtTimeClean(rec.timeIn) || '08:00';
+      document.getElementById('editAttTimeOut').value = fmtTimeClean(rec.timeOut) || '17:30';
+      document.getElementById('editAttShiftType').value = 'hourly';
+      const calc = computeAutoHoursAndOt(document.getElementById('editAttTimeIn').value, document.getElementById('editAttTimeOut').value);
+      document.getElementById('editAttRegularHours').value = rec.regularHours !== undefined ? rec.regularHours : calc.regularHours;
+      document.getElementById('editAttOtHours').value = rec.otHours !== undefined ? rec.otHours : calc.otHours;
       document.getElementById('editAttWageAmount').value = rec.wageEarned || 0;
       document.getElementById('editAttPaidStatus').value = rec.paid ? 'true' : 'false';
       document.getElementById('editAttNote').value = rec.note || '';
@@ -2087,24 +2300,35 @@
     function recalcEditAttendanceWage() {
       const emp = state.employees.find(e => e.id === document.getElementById('editAttEmpId').value);
       if (!emp) return;
-      const shiftType = document.getElementById('editAttShiftType').value;
+      const tIn = document.getElementById('editAttTimeIn').value || '08:00';
+      const tOut = document.getElementById('editAttTimeOut').value || '17:30';
+      const calc = computeAutoHoursAndOt(tIn, tOut);
+      document.getElementById('editAttRegularHours').value = calc.regularHours;
+      document.getElementById('editAttOtHours').value = calc.otHours;
+      document.getElementById('editAttWageAmount').value = computeEntryWage(emp, 'hourly', calc.regularHours, calc.otHours);
+    }
+
+    function recalcEditAttendanceFromHours() {
+      const emp = state.employees.find(e => e.id === document.getElementById('editAttEmpId').value);
+      if (!emp) return;
+      const regHours = parseFloat(document.getElementById('editAttRegularHours').value) || 0;
       const otHours = parseFloat(document.getElementById('editAttOtHours').value) || 0;
-      const [inH, inM] = (document.getElementById('editAttTimeIn').value || '08:00').split(':').map(Number);
-      const [outH, outM] = (document.getElementById('editAttTimeOut').value || '17:00').split(':').map(Number);
-      let hrs = Math.max(1, ((outH * 60 + outM) - (inH * 60 + inM)) / 60);
-      if (hrs > 5) hrs -= 1;
-      document.getElementById('editAttWageAmount').value = computeEntryWage(emp, shiftType, hrs, otHours);
+      document.getElementById('editAttWageAmount').value = computeEntryWage(emp, 'hourly', regHours, otHours);
     }
 
     function saveEditedAttendance() {
+      pauseSyncDuringInteraction(15000);
       const attId = document.getElementById('editAttId').value;
+      const regHours = parseFloat(document.getElementById('editAttRegularHours').value) || 0;
+      const otHours = parseFloat(document.getElementById('editAttOtHours').value) || 0;
       const payload = {
         empId: document.getElementById('editAttEmpId').value,
-        date: document.getElementById('editAttDate').value || TODAY_STR,
-        timeIn: document.getElementById('editAttTimeIn').value,
-        timeOut: document.getElementById('editAttTimeOut').value,
-        shiftType: document.getElementById('editAttShiftType').value,
-        otHours: parseFloat(document.getElementById('editAttOtHours').value) || 0,
+        date: fmtDateClean(document.getElementById('editAttDate').value || TODAY_STR),
+        timeIn: fmtTimeClean(document.getElementById('editAttTimeIn').value),
+        timeOut: fmtTimeClean(document.getElementById('editAttTimeOut').value),
+        shiftType: 'hourly',
+        regularHours: regHours,
+        otHours: otHours,
         wageEarned: parseFloat(document.getElementById('editAttWageAmount').value) || 0,
         paid: document.getElementById('editAttPaidStatus').value === 'true',
         note: document.getElementById('editAttNote').value.trim(),
@@ -2115,7 +2339,7 @@
         const rec = state.attendance.find(a => a.id === attId);
         if (rec) Object.assign(rec, payload);
       } else {
-        state.attendance.unshift(Object.assign({ id: 'ATT-' + Date.now(), regularHours: payload.shiftType === 'half_day' ? 4 : 8 }, payload));
+        state.attendance.unshift(Object.assign({ id: 'ATT-' + Date.now() }, payload));
       }
       saveState();
       closeModal('modalEditAttendance');
@@ -2204,65 +2428,143 @@
       showToast('บันทึกลิงก์ Google Apps Script Web App เรียบร้อย', 'success');
     }
 
+    const PIN_LEDGER_ID = 'SYS_OWNER_PIN_CONFIG';
+
     function saveOwnerPinSetting() {
+      pauseSyncDuringInteraction(20000);
       const newPin = document.getElementById('ownerPinSettingInput').value.trim();
       if (!newPin || newPin.length < 4) return showToast('กรุณาตั้งรหัส PIN อย่างน้อย 4 หลัก', 'warning');
       state.ownerPin = newPin;
+      state.ownerPinUpdatedAt = Date.now();
       saveState();
-      showToast('เปลี่ยนรหัส PIN เจ้าของโรงงานเรียบร้อย', 'success');
+      showToast('เปลี่ยนรหัส PIN เรียบร้อย (ซิงค์รหัสเดียวใช้ร่วมกันทั้ง PC และโทรศัพท์)', 'success');
     }
 
     let isSyncingCloud = false;
     let lastLocalMutationAt = 0;
+    let syncPausedUntil = 0;
+
+    // หยุดการซิงค์อัตโนมัติชั่วคราวขณะกำลังลงเวลา หรือกำลังพิมพ์/แก้ไขข้อมูล
+    function pauseSyncDuringInteraction(durationMs = 15000) {
+      const target = Date.now() + durationMs;
+      if (target > syncPausedUntil) syncPausedUntil = target;
+    }
+
+    function isUserCurrentlyEditingOrModalOpen() {
+      if (Date.now() < syncPausedUntil) return true;
+      const activeEl = document.activeElement;
+      const activeTag = activeEl?.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return true;
+      const modalIds = [
+        'modalQrScanner', 'modalFactoryPoster', 'modalOwnerPin',
+        'modalAdjustOrSettle', 'modalEditAttendance', 'modalEmployeeForm', 'modalPaySlip'
+      ];
+      for (const id of modalIds) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) return true;
+      }
+      // หากอยู่ในหน้าแก้ไขเรทค่าแรงหรือหน้าบันทึกเวลาย้อนหลังของโหมดเจ้าของ ให้ระงับการรีเฟรชอัตโนมัติ
+      if (appMode === 'owner' && (ownerSubTab === 'rates' || ownerSubTab === 'logs' || ownerSubTab === 'cloud')) {
+        return true;
+      }
+      return false;
+    }
 
     function normalizeSheetRecords(data) {
-      const emps = (data.employees || []).filter(e => e && String(e.id || '').trim() !== '').map(e => ({
-        id: String(e.id),
-        nickname: String(e.nickname || ''),
-        fullName: String(e.fullName || e.nickname || ''),
-        role: String(e.role || ''),
-        dailyRate: Number(e.dailyRate) || 0,
-        hourlyRate: Number(e.hourlyRate) || 0,
-        otRate: Number(e.otRate) || 0,
-        photoBase64: String(e.photoBase64 || ''),
-        active: e.active === false || String(e.active).toLowerCase() === 'false' ? false : true
-      }));
-      const att = (data.attendance || []).filter(a => a && String(a.id || '').trim() !== '').map(a => ({
-        id: String(a.id),
-        empId: String(a.empId || ''),
-        date: typeof a.date === 'string' && a.date.includes('T') ? a.date.slice(0, 10) : String(a.date || TODAY_STR),
-        timeIn: String(a.timeIn || ''),
-        timeOut: String(a.timeOut || ''),
-        shiftType: String(a.shiftType || 'full_day'),
-        regularHours: Number(a.regularHours) || 8,
-        otHours: Number(a.otHours) || 0,
-        wageEarned: Number(a.wageEarned) || 0,
-        note: String(a.note || ''),
-        photoBase64: String(a.photoBase64 || ''),
-        paid: a.paid === true || String(a.paid).toLowerCase() === 'true'
-      }));
-      const led = (data.ledger || []).filter(l => l && String(l.id || '').trim() !== '').map(l => ({
+      let syncedPin = '';
+      if (data.ownerPin && String(data.ownerPin).trim().length >= 4) {
+        syncedPin = String(data.ownerPin).trim();
+      }
+      const emps = (data.employees || []).filter(e => e && String(e.id || '').trim() !== '').map(e => {
+        if (!syncedPin && e.ownerPin && String(e.ownerPin).trim().length >= 4) {
+          syncedPin = String(e.ownerPin).trim();
+        }
+        return {
+          id: String(e.id),
+          nickname: String(e.nickname || ''),
+          fullName: String(e.fullName || e.nickname || ''),
+          role: String(e.role || ''),
+          dailyRate: Number(e.dailyRate) || 0,
+          hourlyRate: Number(e.hourlyRate) || 0,
+          otRate: Number(e.otRate) || 0,
+          photoBase64: String(e.photoBase64 || ''),
+          active: e.active === false || String(e.active).toLowerCase() === 'false' ? false : true
+        };
+      });
+      const att = (data.attendance || []).filter(a => a && String(a.id || '').trim() !== '').map(a => {
+        const cleanDate = fmtDateClean(a.date || TODAY_STR);
+        const cleanIn = fmtTimeClean(a.timeIn || '');
+        const cleanOut = fmtTimeClean(a.timeOut || '');
+        let regH = Number(a.regularHours);
+        let otH = Number(a.otHours);
+        if (isNaN(regH)) regH = cleanOut ? computeAutoHoursAndOt(cleanIn, cleanOut).regularHours : 0;
+        if (isNaN(otH)) otH = cleanOut ? computeAutoHoursAndOt(cleanIn, cleanOut).otHours : 0;
+        return {
+          id: String(a.id),
+          empId: String(a.empId || ''),
+          date: cleanDate,
+          timeIn: cleanIn,
+          timeOut: cleanOut,
+          shiftType: 'hourly',
+          regularHours: regH,
+          otHours: otH,
+          wageEarned: Number(a.wageEarned) || 0,
+          note: String(a.note || ''),
+          photoBase64: String(a.photoBase64 || ''),
+          paid: a.paid === true || String(a.paid).toLowerCase() === 'true'
+        };
+      });
+      const rawLedger = data.ledger || [];
+      rawLedger.forEach(l => {
+        if (l && String(l.id) === PIN_LEDGER_ID && l.note && String(l.note).trim().length >= 4) {
+          syncedPin = String(l.note).trim();
+        }
+      });
+      const led = rawLedger.filter(l => l && String(l.id || '').trim() !== '' && String(l.id) !== PIN_LEDGER_ID).map(l => ({
         id: String(l.id),
         empId: String(l.empId || ''),
-        date: typeof l.date === 'string' && l.date.includes('T') ? l.date.slice(0, 10) : String(l.date || TODAY_STR),
+        date: fmtDateClean(l.date || TODAY_STR),
         type: String(l.type || 'payout'),
         amount: Number(l.amount) || 0,
         settledAttendanceAmount: Number(l.settledAttendanceAmount) || 0,
         note: String(l.note || ''),
         slipBase64: String(l.slipBase64 || '')
       }));
-      return { emps, att, led };
+      return { emps, att, led, syncedPin };
     }
 
     async function backgroundPushToSheet() {
       if (!state.gasWebAppUrl) return;
       lastLocalMutationAt = Date.now();
+      pauseSyncDuringInteraction(15000);
       isSyncingCloud = true;
       try {
+        // แนบรหัส PIN ปัจจุบันลงใน Payload และรายการซ่อนใน Ledger เพื่อให้จำรหัส PIN เดียวกันทั้ง PC และมือถือแม้ใช้ Code.gs เดิม
+        const ledgerWithPinConfig = [
+          ...state.ledger.filter(l => l.id !== PIN_LEDGER_ID),
+          {
+            id: PIN_LEDGER_ID,
+            empId: 'SYSTEM_PIN',
+            date: TODAY_STR,
+            type: 'system_pin',
+            amount: 0,
+            settledAttendanceAmount: 0,
+            note: String(state.ownerPin || '1234'),
+            slipBase64: ''
+          }
+        ];
         await fetch(state.gasWebAppUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'syncAll', payload: { employees: state.employees, attendance: state.attendance, ledger: state.ledger } })
+          body: JSON.stringify({
+            action: 'syncAll',
+            payload: {
+              ownerPin: String(state.ownerPin || '1234'),
+              employees: state.employees,
+              attendance: state.attendance,
+              ledger: ledgerWithPinConfig
+            }
+          })
         });
       } catch (e) {
       } finally {
@@ -2272,30 +2574,36 @@
 
     async function pullFromGoogleSheet(silent = true) {
       if (!state.gasWebAppUrl || isSyncingCloud) return;
-      // Avoid overwriting right in the middle of a local edit
-      if (silent && Date.now() - lastLocalMutationAt < 4000) return;
+      // หยุดซิงค์อัตโนมัติทันทีหากกำลังลงเวลา กำลังพิมพ์ หรือเปิดหน้าต่างแก้ไขข้อมูลอยู่
+      if (silent && (Date.now() - lastLocalMutationAt < 18000 || isUserCurrentlyEditingOrModalOpen())) return;
       try {
         if (!silent) showToast('กำลังซิงค์ข้อมูลล่าสุดจาก Google Sheet...', 'info');
         const sep = state.gasWebAppUrl.includes('?') ? '&' : '?';
         const res = await fetch(`${state.gasWebAppUrl}${sep}action=getAll&_ts=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
+        if (silent && (Date.now() - lastLocalMutationAt < 18000 || isUserCurrentlyEditingOrModalOpen())) return;
         if (data && Array.isArray(data.employees)) {
           const norm = normalizeSheetRecords(data);
           state.employees = norm.emps;
           state.attendance = norm.att;
           state.ledger = norm.led;
+          if (norm.syncedPin) {
+            state.ownerPin = norm.syncedPin;
+            const pinSettingEl = document.getElementById('ownerPinSettingInput');
+            if (pinSettingEl && document.activeElement !== pinSettingEl) {
+              pinSettingEl.value = state.ownerPin;
+            }
+          }
           if (!state.employees.some(e => e.id === state.selectedEmpId)) {
             state.selectedEmpId = state.employees[0]?.id || '';
           }
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-          const activeTag = document.activeElement?.tagName;
-          const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-          if (!isTyping) {
+          if (!isUserCurrentlyEditingOrModalOpen() || !silent) {
             if (appMode === 'owner') renderOwnerView();
             else renderEmployeeView();
             lucide.createIcons();
           }
-          if (!silent) showToast('ซิงค์ข้อมูลล่าสุดจาก Google Sheet สำเร็จ (Real-time)!', 'success');
+          if (!silent) showToast('ซิงค์ข้อมูลล่าสุดจาก Google Sheet สำเร็จ!', 'success');
         }
       } catch (err) {
         if (!silent) showToast('ไม่สามารถดึงข้อมูลจาก Google Sheet ได้ในขณะนี้', 'warning');
@@ -2337,8 +2645,10 @@ function getSpreadsheet() {
 function doGet(e) {
   var ss = getSpreadsheet();
   ensureSheetsExist(ss);
+  var savedPin = PropertiesService.getScriptProperties().getProperty('OWNER_PIN') || '';
   return ContentService.createTextOutput(JSON.stringify({
     status: 'ok',
+    ownerPin: savedPin,
     employees: readSheetObjects(ss.getSheetByName('Employees')),
     attendance: readSheetObjects(ss.getSheetByName('Attendance')),
     ledger: readSheetObjects(ss.getSheetByName('Ledger'))
@@ -2350,6 +2660,9 @@ function doPost(e) {
   ensureSheetsExist(ss);
   var body = JSON.parse(e.postData.contents);
   if (body.action === 'syncAll' && body.payload) {
+    if (body.payload.ownerPin) {
+      PropertiesService.getScriptProperties().setProperty('OWNER_PIN', String(body.payload.ownerPin));
+    }
     writeSheetObjects(ss.getSheetByName('Employees'), ['id','nickname','fullName','role','dailyRate','hourlyRate','otRate','photoBase64','active'], body.payload.employees || []);
     writeSheetObjects(ss.getSheetByName('Attendance'), ['id','empId','date','timeIn','timeOut','shiftType','regularHours','otHours','wageEarned','note','photoBase64','paid'], body.payload.attendance || []);
     writeSheetObjects(ss.getSheetByName('Ledger'), ['id','empId','date','type','amount','settledAttendanceAmount','note','slipBase64'], body.payload.ledger || []);
@@ -2367,7 +2680,13 @@ function writeSheetObjects(sheet, headers, rows) {
   sheet.clearContents();
   var data = [headers];
   rows.forEach(function(r) {
-    data.push(headers.map(function(h) { return r[h] !== undefined ? r[h] : ''; }));
+    data.push(headers.map(function(h) {
+      var val = r[h] !== undefined ? r[h] : '';
+      if ((h === 'timeIn' || h === 'timeOut' || h === 'date' || h === 'note') && val !== '') {
+        return "'" + String(val);
+      }
+      return val;
+    }));
   });
   sheet.getRange(1, 1, data.length, headers.length).setValues(data);
 }
@@ -2396,7 +2715,7 @@ function readSheetObjects(sheet) {
     function exportPayrollCsv() {
       const headers = ['รหัสพนักงาน','ชื่อเล่น','ชื่อ-นามสกุล','ตำแหน่ง','เรทค่าแรง/วัน','เรท OT/ชม.','ค่าแรงสัปดาห์นี้','ค่าแรงเดือนนี้','ยอดคงค้างสุทธิ','จ่ายแล้วสะสม'];
       const rows = state.employees.map(emp => {
-        const fin = getEmployeeFinancials(emp.id, '2026-12');
+        const fin = getEmployeeFinancials(emp.id, TODAY_STR.slice(0, 7));
         return [emp.id, emp.nickname, emp.fullName, emp.role, emp.dailyRate, emp.otRate, fin.weekWage, fin.monthWage, fin.netUnpaidTotal, fin.totalCashPaidOut];
       });
       const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -2421,18 +2740,66 @@ function readSheetObjects(sheet) {
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3200);
     }
 
+    function populateDynamicMonthFilter() {
+      const sel = document.getElementById('empFilterMonth');
+      if (!sel) return;
+      const now = new Date();
+      const monthsThai = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+      const monthSet = new Set();
+      // เพิ่มเดือนปัจจุบันและย้อนหลัง 5 เดือนอัตโนมัติ
+      for (let i = 0; i < 6; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        monthSet.add(ym);
+      }
+      // รวมเดือนที่มีอยู่ในประวัติลงเวลาจริงทั้งหมด
+      state.attendance.forEach(a => {
+        const clean = fmtDateClean(a.date);
+        if (/^\d{4}-\d{2}/.test(clean)) monthSet.add(clean.slice(0, 7));
+      });
+      const currentYm = TODAY_STR.slice(0, 7);
+      const sortedYms = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="all">ทั้งหมด (ทุกเดือนย้อนหลัง)</option>` + sortedYms.map(ym => {
+        const [y, m] = ym.split('-').map(Number);
+        const label = `${monthsThai[(m || 1) - 1]} ${y + 543}${ym === currentYm ? ' (เดือนนี้)' : ''}`;
+        return `<option value="${ym}" ${ym === currentYm ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+      if (prevVal && (prevVal === 'all' || sortedYms.includes(prevVal))) {
+        sel.value = prevVal;
+      } else {
+        sel.value = currentYm;
+      }
+    }
+
+    // ป้องกันการรีโหลดหน้าเว็บโดยไม่ตั้งใจ และระงับการซิงค์อัตโนมัติเมื่อผู้ใช้กำลังพิมพ์หรือแตะแก้ไขข้อมูล
+    document.addEventListener('submit', e => e.preventDefault());
+    ['input', 'change', 'focusin'].forEach(evt => {
+      document.addEventListener(evt, e => {
+        const tag = e.target?.tagName;
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') {
+          pauseSyncDuringInteraction(18000);
+        }
+      }, true);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
+      // ล้างรูปแบบเวลาเพี้ยน (1899-12-30T...) ที่อาจค้างอยู่ใน LocalStorage เดิมทันทีที่เปิดเว็บ
+      state.attendance.forEach(a => {
+        a.date = fmtDateClean(a.date);
+        a.timeIn = fmtTimeClean(a.timeIn);
+        a.timeOut = fmtTimeClean(a.timeOut);
+        a.shiftType = 'hourly';
+      });
       updateClock();
       setInterval(updateClock, 1000);
+      populateDynamicMonthFilter();
       renderEmployeeView();
       updateCloudIndicator();
       lucide.createIcons();
-      // Real-time Cloud Sync on startup, every 10 seconds, and on tab focus
+      // ซิงค์ข้อมูลเริ่มต้นเมื่อเปิดเว็บ และซิงค์ห่างขึ้น (ทุก 60 วินาทีเฉพาะตอนไม่ได้ใช้งานหน้าแก้ไข)
       pullFromGoogleSheet(true);
-      setInterval(() => pullFromGoogleSheet(true), 10000);
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') pullFromGoogleSheet(true);
-      });
+      setInterval(() => pullFromGoogleSheet(true), 60000);
     });
   </script>
 </body>
