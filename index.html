@@ -403,15 +403,18 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center bg-cream-100 p-1 rounded-xl border border-gold-300 text-xs font-semibold">
-              <button id="periodBtnWeek" onclick="setOwnerPeriodMode('week')" class="px-2.5 py-1.5 rounded-lg bg-crimson-700 text-cream-50">สัปดาห์นี้</button>
-              <button id="periodBtnMonth" onclick="setOwnerPeriodMode('month')" class="px-2.5 py-1.5 rounded-lg text-crimson-900">เดือนนี้</button>
-              <button id="periodBtnAll" onclick="setOwnerPeriodMode('all')" class="px-2.5 py-1.5 rounded-lg text-crimson-900">ทั้งหมด</button>
+              <button id="periodBtnWeek" type="button" onclick="setOwnerPeriodMode('week')" class="px-2.5 py-1.5 rounded-lg bg-crimson-700 text-cream-50">สัปดาห์นี้</button>
+              <button id="periodBtnMonth" type="button" onclick="setOwnerPeriodMode('month')" class="px-2.5 py-1.5 rounded-lg text-crimson-900">เดือนนี้</button>
+              <button id="periodBtnAll" type="button" onclick="setOwnerPeriodMode('all')" class="px-2.5 py-1.5 rounded-lg text-crimson-900">ทั้งหมด</button>
             </div>
-            <button onclick="openAddManualAttendanceModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-crimson-800 border border-gold-400 text-xs font-semibold">
+            <select id="ownerFilterMonth" onchange="renderOwnerDashboard()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-gold-400 bg-cream-50 text-crimson-900 focus:outline-none">
+              <option value="all">ทุกเดือนย้อนหลัง</option>
+            </select>
+            <button type="button" onclick="openAddManualAttendanceModal()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-crimson-800 border border-gold-400 text-xs font-semibold">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
               <span>ลงเวลาย้อนหลัง</span>
             </button>
-            <button onclick="openSettleAllModal()" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-cream-50 border border-gold-400 text-xs font-semibold shadow">
+            <button type="button" onclick="openSettleAllModal()" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-cream-50 border border-gold-400 text-xs font-semibold shadow">
               <i data-lucide="check-check" class="w-4 h-4 text-gold-300"></i>
               <span>ตัดยอดจ่ายทั้งโรงงาน</span>
             </button>
@@ -545,6 +548,9 @@
               <p class="text-xs text-gray-600">กรองดูรายคน แก้ไขเวลาเข้า-ออก อัปโหลดรูปถ่าย/สลิปย้อนหลัง หรือปรับแก้ยอดเงินได้ทุกแถว</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <select id="logFilterMonth" onchange="renderOwnerAttendanceLogs()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-gold-400 bg-cream-50 text-crimson-900">
+                <option value="all">ทุกเดือนย้อนหลัง</option>
+              </select>
               <select id="logFilterEmp" onchange="renderOwnerAttendanceLogs()" class="px-3 py-2 text-xs font-semibold rounded-xl border border-gray-300 bg-cream-50">
                 <option value="all">พนักงานทุกคน</option>
               </select>
@@ -599,14 +605,23 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="manualSyncToGoogleSheet('push')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
+              <button type="button" onclick="manualSyncToGoogleSheet('push')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow transition">
                 <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                 <span>อัปโหลดข้อมูลขึ้น Sheet</span>
               </button>
-              <button onclick="manualSyncToGoogleSheet('pull')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-cream-50 border border-gold-400 text-xs font-semibold shadow transition">
+              <button type="button" onclick="manualSyncToGoogleSheet('pull')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-cream-50 border border-gold-400 text-xs font-semibold shadow transition">
                 <i data-lucide="download-cloud" class="w-4 h-4 text-gold-300"></i>
                 <span>ดึงข้อมูลจาก Sheet</span>
               </button>
+              <button type="button" onclick="downloadJsonBackup()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-crimson-900 border border-gold-400 text-xs font-semibold transition" title="สำรองข้อมูลทั้งหมดเก็บเป็นไฟล์ในเครื่อง">
+                <i data-lucide="hard-drive-download" class="w-4 h-4 text-crimson-700"></i>
+                <span>สำรองไฟล์ข้อมูล</span>
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs font-semibold cursor-pointer transition" title="กู้คืนข้อมูลจากไฟล์สำรอง JSON">
+                <i data-lucide="folder-up" class="w-4 h-4 text-amber-700"></i>
+                <span>กู้คืนไฟล์สำรอง</span>
+                <input type="file" accept=".json,application/json" class="hidden" onchange="restoreJsonBackup(event)" />
+              </label>
             </div>
           </div>
 
@@ -942,18 +957,14 @@
           <label class="block text-xs font-bold text-gray-700 mb-1">ตำแหน่ง / หน้าที่ในโรงงาน</label>
           <input id="formEmpRole" type="text" placeholder="เช่น ฝ่ายกวนกระยาสารท, ฝ่ายแพ็กขนม" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300" />
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">ค่าแรง/วัน (฿)</label>
-            <input id="formEmpDailyRate" type="number" value="350" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gold-400" />
+            <label class="block text-xs font-bold text-crimson-900 mb-1">เรทค่าแรง/ชม. (฿)</label>
+            <input id="formEmpHourlyRate" type="number" step="0.5" min="0" value="45" class="w-full px-3.5 py-2.5 text-base font-display font-bold text-crimson-900 rounded-xl border-2 border-gold-400 bg-white focus:outline-none focus:border-crimson-700" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">เรท/ชม. (฿)</label>
-            <input id="formEmpHourlyRate" type="number" value="45" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gold-400" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">OT/ชม. (฿)</label>
-            <input id="formEmpOtRate" type="number" value="65" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gold-400" />
+            <label class="block text-xs font-bold text-emerald-800 mb-1">เรท OT หลัง 17:30/ชม. (฿)</label>
+            <input id="formEmpOtRate" type="number" step="0.5" min="0" value="65" class="w-full px-3.5 py-2.5 text-base font-display font-bold text-emerald-800 rounded-xl border-2 border-emerald-400 bg-white focus:outline-none focus:border-emerald-700" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -983,6 +994,26 @@
         <div class="flex items-center gap-1.5">
           <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-cream-100 text-crimson-800 border border-gold-400 text-xs font-semibold">พิมพ์</button>
           <button onclick="closeModal('modalPaySlip')" class="px-3.5 py-1.5 rounded-xl bg-crimson-700 text-cream-50 text-xs font-semibold">ปิด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Confirmation Dialog (Prevents accidental deletion or full settlement) -->
+  <div id="modalConfirmAction" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden gold-gradient-border card-shadow">
+      <div class="crimson-header px-4 py-3 flex items-center justify-between text-cream-50">
+        <div class="flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-gold-300"></i>
+          <h3 id="confirmModalTitle" class="font-display font-bold text-base">ยืนยันการทำรายการ</h3>
+        </div>
+        <button type="button" onclick="closeModal('modalConfirmAction')" class="text-cream-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="confirmModalMessage" class="text-xs sm:text-sm text-gray-700 leading-relaxed">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="closeModal('modalConfirmAction')" class="py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold">ยกเลิก</button>
+          <button type="button" onclick="executeConfirmedAction()" class="py-2.5 rounded-xl bg-crimson-700 hover:bg-crimson-800 text-cream-50 text-xs sm:text-sm font-semibold border border-gold-400 shadow">ยืนยันทำรายการ</button>
         </div>
       </div>
     </div>
@@ -1703,6 +1734,7 @@
     }
 
     function renderOwnerView() {
+      populateDynamicMonthFilter();
       renderOwnerDashboard();
       renderOwnerRatesCards();
       renderOwnerAttendanceLogs();
@@ -1720,10 +1752,10 @@
 
       let factoryPeriodTotal = 0, factoryTotalUnpaid = 0, factoryTotalPaid = 0;
       const rowsHtml = [], chartLabels = [], chartPaidData = [], chartUnpaidData = [];
-      const currentMonthPrefix = TODAY_STR.slice(0, 7);
+      const ownerMonthSel = document.getElementById('ownerFilterMonth')?.value || TODAY_STR.slice(0, 7);
 
       activeEmps.forEach(emp => {
-        const fin = getEmployeeFinancials(emp.id, currentMonthPrefix);
+        const fin = getEmployeeFinancials(emp.id, ownerMonthSel);
         const periodWage = state.ownerPeriodMode === 'week' ? fin.weekWage : (state.ownerPeriodMode === 'month' ? fin.monthWage : fin.allTimeWorkWage);
         const periodDays = state.ownerPeriodMode === 'week' ? fin.weekDays : (state.ownerPeriodMode === 'month' ? fin.monthDays : state.attendance.filter(a => a.empId === emp.id).length);
 
@@ -1785,9 +1817,14 @@
             <td class="py-2 px-2">${badge} <span class="text-gray-500 ml-1">${l.note || ''}</span></td>
             <td class="py-2 px-2 text-right font-display font-bold ${isPayout ? 'text-emerald-700' : 'text-gray-900'}">${fmtBaht(Math.abs(l.amount))}</td>
             <td class="py-2 px-2 text-center">
-              <button onclick="openPaySlipModal('${l.id}')" class="px-2 py-1 rounded-lg ${l.slipBase64 ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-cream-100 text-crimson-800 border border-gold-300'} font-semibold">
-                ${l.slipBase64 ? 'ดูรูปสลิป ✓' : 'แนบ/ดูสลิป'}
-              </button>
+              <div class="inline-flex items-center justify-center gap-1">
+                <button type="button" onclick="openPaySlipModal('${l.id}')" class="px-2 py-1 rounded-lg ${l.slipBase64 ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' : 'bg-cream-100 text-crimson-800 border border-gold-300'} font-semibold">
+                  ${l.slipBase64 ? 'ดูรูปสลิป ✓' : 'แนบ/ดูสลิป'}
+                </button>
+                <button type="button" onclick="deleteLedgerRecord('${l.id}')" class="px-1.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold" title="ลบรายการนี้">
+                  ลบ
+                </button>
+              </div>
             </td>
           </tr>`;
       }).join('');
@@ -1844,18 +1881,14 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 pt-1">
+          <div class="grid grid-cols-2 gap-3 pt-1">
             <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">ฐาน/วัน (8 ชม.)</label>
-              <input id="rateDaily_${emp.id}" type="number" value="${emp.dailyRate}" oninput="syncHourlyFromDailyCard('${emp.id}')" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-gray-700 rounded-xl border border-gray-300 bg-white" />
+              <label class="block text-xs font-bold text-crimson-800 mb-1">เรทค่าแรง/ชม. (฿)</label>
+              <input id="rateHourly_${emp.id}" type="number" step="0.5" min="0" value="${getEffectiveHourlyRate(emp)}" class="w-full px-3 py-2 text-base font-display font-bold text-crimson-900 rounded-xl border-2 border-gold-400 bg-white focus:outline-none focus:border-crimson-700" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-crimson-800 mb-1">เรท/ชม.จริง (฿)</label>
-              <input id="rateHourly_${emp.id}" type="number" step="0.5" value="${getEffectiveHourlyRate(emp)}" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-crimson-900 rounded-xl border-2 border-gold-400 bg-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-emerald-800 mb-1">OT หลัง 17:30/ชม.</label>
-              <input id="rateOt_${emp.id}" type="number" step="0.5" value="${emp.otRate}" class="w-full px-2.5 py-1.5 text-sm font-display font-bold text-emerald-800 rounded-xl border-2 border-emerald-400 bg-white" />
+              <label class="block text-xs font-bold text-emerald-800 mb-1">OT หลัง 17:30/ชม. (฿)</label>
+              <input id="rateOt_${emp.id}" type="number" step="0.5" min="0" value="${emp.otRate}" class="w-full px-3 py-2 text-base font-display font-bold text-emerald-800 rounded-xl border-2 border-emerald-400 bg-white focus:outline-none focus:border-emerald-700" />
             </div>
           </div>
 
@@ -1884,20 +1917,12 @@
       showToast(`อัปโหลดรูปภาพของ ${emp.nickname} เรียบร้อย`, 'success');
     }
 
-    function syncHourlyFromDailyCard(empId) {
-      const dailyVal = parseFloat(document.getElementById(`rateDaily_${empId}`)?.value) || 0;
-      const hourlyEl = document.getElementById(`rateHourly_${empId}`);
-      if (hourlyEl && dailyVal > 0) {
-        hourlyEl.value = Math.round((dailyVal / 8) * 100) / 100;
-      }
-    }
-
     function saveEmployeeRate(empId) {
       pauseSyncDuringInteraction(15000);
       const emp = state.employees.find(e => e.id === empId);
       if (!emp) return;
-      emp.dailyRate = parseFloat(document.getElementById(`rateDaily_${empId}`).value) || 0;
-      emp.hourlyRate = parseFloat(document.getElementById(`rateHourly_${empId}`).value) || (emp.dailyRate > 0 ? Math.round((emp.dailyRate / 8) * 100) / 100 : 0);
+      emp.hourlyRate = parseFloat(document.getElementById(`rateHourly_${empId}`).value) || 0;
+      emp.dailyRate = Math.round(emp.hourlyRate * 8);
       emp.otRate = parseFloat(document.getElementById(`rateOt_${empId}`).value) || 0;
       if (document.getElementById(`recalcUnpaid_${empId}`).checked) {
         state.attendance.forEach(a => {
@@ -1917,14 +1942,14 @@
     }
 
     function openEmployeeModal(empId = '') {
+      pauseSyncDuringInteraction(15000);
       const emp = state.employees.find(e => e.id === empId);
       document.getElementById('formEmpId').value = emp ? emp.id : '';
       document.getElementById('empFormModalTitle').textContent = emp ? `แก้ไขข้อมูลพนักงาน: ${emp.nickname}` : 'เพิ่มพนักงานใหม่ โรงงานแม่สวิง';
       document.getElementById('formEmpNickname').value = emp ? emp.nickname : '';
       document.getElementById('formEmpFullName').value = emp ? emp.fullName : '';
       document.getElementById('formEmpRole').value = emp ? emp.role : '';
-      document.getElementById('formEmpDailyRate').value = emp ? emp.dailyRate : 350;
-      document.getElementById('formEmpHourlyRate').value = emp ? emp.hourlyRate : 45;
+      document.getElementById('formEmpHourlyRate').value = emp ? getEffectiveHourlyRate(emp) : 45;
       document.getElementById('formEmpOtRate').value = emp ? emp.otRate : 65;
       pendingEmpFormPhotoBase64 = emp ? (emp.photoBase64 || '') : '';
       updateEmpFormPhotoPreview();
@@ -1953,12 +1978,13 @@
     }
 
     function saveEmployeeForm() {
+      pauseSyncDuringInteraction(15000);
       const id = document.getElementById('formEmpId').value;
       const nickname = document.getElementById('formEmpNickname').value.trim();
       const fullName = document.getElementById('formEmpFullName').value.trim() || nickname;
       const role = document.getElementById('formEmpRole').value.trim() || 'พนักงานฝ่ายผลิต';
-      const dailyRate = parseFloat(document.getElementById('formEmpDailyRate').value) || 350;
       const hourlyRate = parseFloat(document.getElementById('formEmpHourlyRate').value) || 45;
+      const dailyRate = Math.round(hourlyRate * 8);
       const otRate = parseFloat(document.getElementById('formEmpOtRate').value) || 65;
 
       if (!nickname) return showToast('กรุณาระบุชื่อเล่นพนักงาน', 'warning');
@@ -1970,6 +1996,7 @@
       } else {
         const newId = 'EMP' + String(Date.now()).slice(-4);
         state.employees.push({ id: newId, nickname, fullName, role, dailyRate, hourlyRate, otRate, photoBase64: pendingEmpFormPhotoBase64, active: true });
+        if (!state.selectedEmpId) state.selectedEmpId = newId;
         showToast(`เพิ่มพนักงาน "${nickname}" เรียบร้อย`, 'success');
       }
 
@@ -1978,18 +2005,42 @@
       renderOwnerView();
     }
 
+    let pendingConfirmCallback = null;
+
+    function openConfirmActionModal(title, message, onConfirm) {
+      pauseSyncDuringInteraction(15000);
+      document.getElementById('confirmModalTitle').textContent = title || 'ยืนยันการทำรายการ';
+      document.getElementById('confirmModalMessage').textContent = message || 'คุณต้องการดำเนินการนี้ใช่หรือไม่?';
+      pendingConfirmCallback = onConfirm;
+      openModal('modalConfirmAction');
+    }
+
+    function executeConfirmedAction() {
+      const fn = pendingConfirmCallback;
+      pendingConfirmCallback = null;
+      closeModal('modalConfirmAction');
+      if (typeof fn === 'function') fn();
+    }
+
     function deleteEmployee(empId) {
       const emp = state.employees.find(e => e.id === empId);
       if (!emp) return;
-      state.employees = state.employees.filter(e => e.id !== empId);
-      state.attendance = state.attendance.filter(a => a.empId !== empId);
-      state.ledger = state.ledger.filter(l => l.empId !== empId);
-      if (state.selectedEmpId === empId) {
-        state.selectedEmpId = state.employees[0]?.id || '';
-      }
-      saveState();
-      renderOwnerView();
-      showToast(`ลบรายชื่อพนักงาน "${emp.nickname}" ออกจากระบบเรียบร้อย`, 'info');
+      openConfirmActionModal(
+        `ยืนยันลบพนักงาน "${emp.nickname}"`,
+        `คุณต้องการลบรายชื่อ "${emp.nickname} (${emp.fullName})" และประวัติเวลาทำงานของพนักงานคนนี้ออกจากระบบใช่หรือไม่?`,
+        () => {
+          pauseSyncDuringInteraction(15000);
+          state.employees = state.employees.filter(e => e.id !== empId);
+          state.attendance = state.attendance.filter(a => a.empId !== empId);
+          state.ledger = state.ledger.filter(l => l.empId !== empId);
+          if (state.selectedEmpId === empId) {
+            state.selectedEmpId = state.employees[0]?.id || '';
+          }
+          saveState();
+          renderOwnerView();
+          showToast(`ลบรายชื่อพนักงาน "${emp.nickname}" ออกจากระบบเรียบร้อย`, 'info');
+        }
+      );
     }
 
     // Adjust Historical Arrears or Settle Wage Payouts + Slip Base64
@@ -2098,27 +2149,63 @@
     }
 
     function openSettleAllModal() {
-      let totalSettled = 0, countEmp = 0;
+      let previewTotal = 0, previewCount = 0;
       state.employees.forEach(emp => {
         const fin = getEmployeeFinancials(emp.id, 'all');
         if (fin.netUnpaidTotal > 0) {
-          let settledAtt = 0;
-          state.attendance.forEach(a => {
-            if (a.empId === emp.id && !a.paid) { a.paid = true; settledAtt += (Number(a.wageEarned) || 0); }
-          });
-          state.ledger.unshift({
-            id: 'LED-' + Date.now() + '-' + emp.id, empId: emp.id, date: TODAY_STR,
-            type: 'payout', amount: -fin.netUnpaidTotal, settledAttendanceAmount: settledAtt,
-            note: 'ตัดยอดจ่ายค่าแรงรวมทั้งโรงงาน', slipBase64: ''
-          });
-          totalSettled += fin.netUnpaidTotal;
-          countEmp++;
+          previewTotal += fin.netUnpaidTotal;
+          previewCount++;
         }
       });
-      if (countEmp === 0) return showToast('ไม่มียอดค่าแรงคงค้างที่ต้องตัดจ่าย', 'info');
-      saveState();
-      renderOwnerView();
-      showToast(`ตัดยอดจ่ายทั้งโรงงาน (${countEmp} คน) รวม ${fmtBaht(totalSettled)} สำเร็จ!`, 'success');
+      if (previewCount === 0) return showToast('ไม่มียอดค่าแรงคงค้างที่ต้องตัดจ่าย', 'info');
+
+      openConfirmActionModal(
+        'ยืนยันตัดยอดจ่ายค่าแรงทั้งโรงงาน',
+        `คุณต้องการตัดยอดจ่ายค่าแรงคงค้างของพนักงานทั้งหมด ${previewCount} คน รวมเป็นเงินทั้งสิ้น ${fmtBaht(previewTotal)} ใช่หรือไม่?`,
+        () => {
+          pauseSyncDuringInteraction(15000);
+          let totalSettled = 0, countEmp = 0;
+          state.employees.forEach(emp => {
+            const fin = getEmployeeFinancials(emp.id, 'all');
+            if (fin.netUnpaidTotal > 0) {
+              let settledAtt = 0;
+              state.attendance.forEach(a => {
+                if (a.empId === emp.id && !a.paid && fmtTimeClean(a.timeOut)) {
+                  a.paid = true;
+                  settledAtt += (Number(a.wageEarned) || 0);
+                }
+              });
+              state.ledger.unshift({
+                id: 'LED-' + Date.now() + '-' + emp.id, empId: emp.id, date: TODAY_STR,
+                type: 'payout', amount: -fin.netUnpaidTotal, settledAttendanceAmount: settledAtt,
+                note: 'ตัดยอดจ่ายค่าแรงรวมทั้งโรงงาน', slipBase64: ''
+              });
+              totalSettled += fin.netUnpaidTotal;
+              countEmp++;
+            }
+          });
+          saveState();
+          renderOwnerView();
+          showToast(`ตัดยอดจ่ายทั้งโรงงาน (${countEmp} คน) รวม ${fmtBaht(totalSettled)} สำเร็จ!`, 'success');
+        }
+      );
+    }
+
+    function deleteLedgerRecord(ledgerId) {
+      const item = state.ledger.find(l => l.id === ledgerId);
+      if (!item) return;
+      const emp = state.employees.find(e => e.id === item.empId);
+      openConfirmActionModal(
+        'ยืนยันลบรายการการเงิน / สลิป',
+        `คุณต้องการลบรายการ "${item.note || item.type}" จำนวน ${fmtBaht(Math.abs(item.amount))} ของ ${emp ? emp.nickname : item.empId} ใช่หรือไม่?`,
+        () => {
+          pauseSyncDuringInteraction(15000);
+          state.ledger = state.ledger.filter(l => l.id !== ledgerId);
+          saveState();
+          renderOwnerView();
+          showToast('ลบรายการการเงินเรียบร้อย', 'info');
+        }
+      );
     }
 
     // Pay Slip Viewer & Retroactive Slip Uploader (Requirement 4)
@@ -2190,14 +2277,17 @@
         selEmp.value = cur;
       }
 
+      const monthFilter = document.getElementById('logFilterMonth')?.value || 'all';
       const empFilter = selEmp ? selEmp.value : 'all';
       const statusFilter = document.getElementById('logFilterStatus')?.value || 'all';
       const logs = state.attendance.filter(a => {
+        const cleanDate = fmtDateClean(a.date);
+        if (monthFilter !== 'all' && !cleanDate.startsWith(monthFilter)) return false;
         if (empFilter !== 'all' && a.empId !== empFilter) return false;
         if (statusFilter === 'unpaid' && a.paid) return false;
         if (statusFilter === 'paid' && !a.paid) return false;
         return true;
-      }).sort((a, b) => b.date.localeCompare(a.date));
+      }).sort((a, b) => fmtDateClean(b.date).localeCompare(fmtDateClean(a.date)));
 
       const tbody = document.getElementById('ownerAllLogsTbody');
       if (!tbody) return;
@@ -2240,10 +2330,20 @@
     }
 
     function deleteAttendanceRecord(attId) {
-      state.attendance = state.attendance.filter(a => a.id !== attId);
-      saveState();
-      renderOwnerView();
-      showToast('ลบบันทึกเวลาเรียบร้อย', 'info');
+      const rec = state.attendance.find(a => a.id === attId);
+      if (!rec) return;
+      const emp = state.employees.find(e => e.id === rec.empId);
+      openConfirmActionModal(
+        'ยืนยันลบบันทึกเวลาทำงาน',
+        `คุณต้องการลบบันทึกเวลาวันที่ ${fmtDateThai(rec.date)} ของ "${emp ? emp.nickname : rec.empId}" (${fmtBaht(rec.wageEarned)}) ใช่หรือไม่?`,
+        () => {
+          pauseSyncDuringInteraction(15000);
+          state.attendance = state.attendance.filter(a => a.id !== attId);
+          saveState();
+          renderOwnerView();
+          showToast('ลบบันทึกเวลาเรียบร้อย', 'info');
+        }
+      );
     }
 
     function openAddManualAttendanceModal() {
@@ -2457,7 +2557,7 @@
       if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return true;
       const modalIds = [
         'modalQrScanner', 'modalFactoryPoster', 'modalOwnerPin',
-        'modalAdjustOrSettle', 'modalEditAttendance', 'modalEmployeeForm', 'modalPaySlip'
+        'modalAdjustOrSettle', 'modalEditAttendance', 'modalEmployeeForm', 'modalPaySlip', 'modalConfirmAction'
       ];
       for (const id of modalIds) {
         const el = document.getElementById(id);
@@ -2713,10 +2813,11 @@ function readSheetObjects(sheet) {
     }
 
     function exportPayrollCsv() {
-      const headers = ['รหัสพนักงาน','ชื่อเล่น','ชื่อ-นามสกุล','ตำแหน่ง','เรทค่าแรง/วัน','เรท OT/ชม.','ค่าแรงสัปดาห์นี้','ค่าแรงเดือนนี้','ยอดคงค้างสุทธิ','จ่ายแล้วสะสม'];
+      const selMonth = document.getElementById('ownerFilterMonth')?.value || TODAY_STR.slice(0, 7);
+      const headers = ['รหัสพนักงาน','ชื่อเล่น','ชื่อ-นามสกุล','ตำแหน่ง','เรทค่าแรง/ชม. (บาท)','เรท OT/ชม. (บาท)','ค่าแรงสัปดาห์นี้','ค่าแรงรายเดือน','ยอดคงค้างสุทธิ','จ่ายแล้วสะสม'];
       const rows = state.employees.map(emp => {
-        const fin = getEmployeeFinancials(emp.id, TODAY_STR.slice(0, 7));
-        return [emp.id, emp.nickname, emp.fullName, emp.role, emp.dailyRate, emp.otRate, fin.weekWage, fin.monthWage, fin.netUnpaidTotal, fin.totalCashPaidOut];
+        const fin = getEmployeeFinancials(emp.id, selMonth);
+        return [emp.id, emp.nickname, emp.fullName, emp.role, getEffectiveHourlyRate(emp), emp.otRate, fin.weekWage, fin.monthWage, fin.netUnpaidTotal, fin.totalCashPaidOut];
       });
       const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
@@ -2724,6 +2825,61 @@ function readSheetObjects(sheet) {
       a.download = `สรุปค่าแรงโรงงานแม่สวิง_${TODAY_STR}.csv`;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อย', 'success');
+    }
+
+    function downloadJsonBackup() {
+      const backupPayload = {
+        exportedAt: new Date().toISOString(),
+        app: 'MAESAWING_HR_PAYROLL',
+        ownerPin: state.ownerPin,
+        employees: state.employees,
+        attendance: state.attendance,
+        ledger: state.ledger
+      };
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `สำรองข้อมูลแม่สวิง_HR_${TODAY_STR}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เรียบร้อย', 'success');
+    }
+
+    function restoreJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.employees)) {
+            return showToast('ไฟล์สำรองไม่ถูกต้อง กรุณาเลือกไฟล์ .json ที่สำรองจากระบบแม่สวิง', 'warning');
+          }
+          openConfirmActionModal(
+            'ยืนยันกู้คืนข้อมูลจากไฟล์สำรอง',
+            `พบข้อมูลพนักงาน ${parsed.employees.length} คน และประวัติลงเวลา ${(parsed.attendance || []).length} รายการ คุณต้องการนำเข้าและอัปเดตระบบใช่หรือไม่?`,
+            () => {
+              pauseSyncDuringInteraction(20000);
+              const norm = normalizeSheetRecords(parsed);
+              state.employees = norm.emps;
+              state.attendance = norm.att;
+              state.ledger = norm.led;
+              if (norm.syncedPin) state.ownerPin = norm.syncedPin;
+              if (!state.employees.some(emp => emp.id === state.selectedEmpId)) {
+                state.selectedEmpId = state.employees[0]?.id || '';
+              }
+              populateDynamicMonthFilter();
+              saveState();
+              renderOwnerView();
+              showToast('กู้คืนข้อมูลจากไฟล์สำรองและซิงค์ขึ้นระบบเรียบร้อย!', 'success');
+            }
+          );
+        } catch (err) {
+          showToast('ไม่สามารถอ่านไฟล์สำรองได้', 'warning');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); lucide.createIcons(); }
@@ -2741,8 +2897,6 @@ function readSheetObjects(sheet) {
     }
 
     function populateDynamicMonthFilter() {
-      const sel = document.getElementById('empFilterMonth');
-      if (!sel) return;
       const now = new Date();
       const monthsThai = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
       const monthSet = new Set();
@@ -2752,24 +2906,39 @@ function readSheetObjects(sheet) {
         const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         monthSet.add(ym);
       }
-      // รวมเดือนที่มีอยู่ในประวัติลงเวลาจริงทั้งหมด
+      // รวมเดือนที่มีอยู่ในประวัติลงเวลาและประวัติการเงินจริงทั้งหมด
       state.attendance.forEach(a => {
         const clean = fmtDateClean(a.date);
         if (/^\d{4}-\d{2}/.test(clean)) monthSet.add(clean.slice(0, 7));
       });
+      state.ledger.forEach(l => {
+        const clean = fmtDateClean(l.date);
+        if (/^\d{4}-\d{2}/.test(clean)) monthSet.add(clean.slice(0, 7));
+      });
       const currentYm = TODAY_STR.slice(0, 7);
       const sortedYms = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-      const prevVal = sel.value;
-      sel.innerHTML = `<option value="all">ทั้งหมด (ทุกเดือนย้อนหลัง)</option>` + sortedYms.map(ym => {
-        const [y, m] = ym.split('-').map(Number);
-        const label = `${monthsThai[(m || 1) - 1]} ${y + 543}${ym === currentYm ? ' (เดือนนี้)' : ''}`;
-        return `<option value="${ym}" ${ym === currentYm ? 'selected' : ''}>${label}</option>`;
-      }).join('');
-      if (prevVal && (prevVal === 'all' || sortedYms.includes(prevVal))) {
-        sel.value = prevVal;
-      } else {
-        sel.value = currentYm;
-      }
+
+      const buildOptions = (allLabel, defaultToAll = false) => {
+        return `<option value="all">${allLabel}</option>` + sortedYms.map(ym => {
+          const [y, m] = ym.split('-').map(Number);
+          const label = `${monthsThai[(m || 1) - 1]} ${y + 543}${ym === currentYm ? ' (เดือนนี้)' : ''}`;
+          const isSel = !defaultToAll && ym === currentYm ? 'selected' : '';
+          return `<option value="${ym}" ${isSel}>${label}</option>`;
+        }).join('');
+      };
+
+      ['empFilterMonth', 'ownerFilterMonth', 'logFilterMonth'].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (!el) return;
+        const prevVal = el.value;
+        const defaultToAll = selId === 'logFilterMonth';
+        el.innerHTML = buildOptions('ทั้งหมด (ทุกเดือนย้อนหลัง)', defaultToAll);
+        if (prevVal && (prevVal === 'all' || sortedYms.includes(prevVal))) {
+          el.value = prevVal;
+        } else {
+          el.value = defaultToAll ? 'all' : currentYm;
+        }
+      });
     }
 
     // ป้องกันการรีโหลดหน้าเว็บโดยไม่ตั้งใจ และระงับการซิงค์อัตโนมัติเมื่อผู้ใช้กำลังพิมพ์หรือแตะแก้ไขข้อมูล
